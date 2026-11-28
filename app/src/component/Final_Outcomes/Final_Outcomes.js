@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 // Components
 import Navbar from '../Navbar/Navigation';
 import NavbarAdmin from '../Navbar/NavigationAdmin';
+import TopHeader from '../Navbar/TopHeader';
+import SkeletonLoader from '../SkeletonLoader';
 import NotInit from '../NotInit';
 import NewsDetailModal from '../NewsDetailModal';
 import ConfirmModal from '../ConfirmModal';
@@ -16,7 +18,6 @@ import newsDetection from '../../contracts/newsDetection.json';
 import { parseNewsPost } from '../Admin/AddNews/AddNews';
 
 // CSS
-import './Final_Outcomes.css';
 
 const NLP_API_URL = 'http://127.0.0.1:5000';
 
@@ -68,46 +69,58 @@ export default class Result extends Component {
       const web3 = await getWeb3();
 
       // Use web3 to get the user's accounts.
-      const accounts = await web3.eth.getAccounts();
+      let accounts = await web3.eth.getAccounts();
+      if ((!accounts || accounts.length === 0) && window.ethereum) {
+        try {
+          accounts = await window.ethereum.request({ method: 'eth_accounts' });
+        } catch {
+          // ignore
+        }
+      }
+      const currentAccount =
+        (accounts && accounts[0]) ||
+        (window.ethereum && window.ethereum.selectedAddress) ||
+        '';
 
       // Get the contract instance.
       const networkId = await web3.eth.net.getId();
       const deployedNetwork = newsDetection.networks[networkId];
+      if (!deployedNetwork || !deployedNetwork.address) {
+        this.setState({ web3, networkId, account: currentAccount });
+        this.openAlert(
+          'Wrong Network Detected',
+          `Smart contract not deployed on network ID ${networkId}. Please switch MetaMask to your Ganache network (5777).`,
+          'warning'
+        );
+        return;
+      }
+
       const instance = new web3.eth.Contract(
         newsDetection.abi,
-        deployedNetwork && deployedNetwork.address
+        deployedNetwork.address
       );
 
       this.setState({
         web3,
         networkId,
         newsDetectionInstance: instance,
-        account: accounts[0],
+        account: currentAccount,
       });
 
-      // Get total number of news items
-      const newsCount = await this.state.newsDetectionInstance.methods
-        .getTotalNews()
-        .call();
-      this.setState({ newsCount: newsCount });
+      // Get total number of news items using local instance
+      const rawNewsCount = await instance.methods.getTotalNews().call();
+      const totalNews = parseInt(rawNewsCount) || 0;
+      this.setState({ newsCount: totalNews });
 
       // Get start and end values
-      const start = await this.state.newsDetectionInstance.methods
-        .getStart()
-        .call();
-      this.setState({ isElStarted: start });
-
-      const end = await this.state.newsDetectionInstance.methods
-        .getEnd()
-        .call();
-      this.setState({ isElEnded: end });
+      const start = await instance.methods.getStart().call();
+      const end = await instance.methods.getEnd().call();
+      this.setState({ isElStarted: start, isElEnded: end });
 
       // Load news details from blockchain
       const loadedNews = [];
-      for (let i = 1; i <= this.state.newsCount; i++) {
-        const news = await this.state.newsDetectionInstance.methods
-          .newsDetails(i - 1)
-          .call();
+      for (let i = 1; i <= totalNews; i++) {
+        const news = await instance.methods.newsDetails(i - 1).call();
         loadedNews.push({
           id: news.newsId,
           newsPost: news.newsPost,
@@ -119,10 +132,8 @@ export default class Result extends Component {
       this.setState({ newss: loadedNews });
 
       // Check admin status
-      const admin = await this.state.newsDetectionInstance.methods
-        .getAdmin()
-        .call();
-      if (this.state.account && admin && this.state.account.toLowerCase() === admin.toLowerCase()) {
+      const admin = await instance.methods.getAdmin().call();
+      if (currentAccount && admin && currentAccount.toLowerCase() === admin.toLowerCase()) {
         this.setState({ isAdmin: true });
       }
 
@@ -130,7 +141,12 @@ export default class Result extends Component {
       this.fetchNlpPredictions(loadedNews);
     } catch (error) {
       console.error('Error during component initialization:', error);
-      alert('Failed to load web3, accounts, or contract. Check console for details.');
+      this.setState({ web3: {} });
+      this.openAlert(
+        'Web3 Initialization Error',
+        error.message || 'Failed to load web3, accounts, or contract.',
+        'warning'
+      );
     }
   };
 
@@ -240,7 +256,7 @@ export default class Result extends Component {
     const { newss, nlpPredictions, syncedFeedback, syncLoading } = this.state;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {newss.map((news) => {
           const totalVotes = news.voteCount + news.fakeCount;
           const humanAuth = totalVotes > 0 ? (news.voteCount / totalVotes) * 100 : 50;
@@ -260,54 +276,78 @@ export default class Result extends Component {
           const groundTruthLabel = news.voteCount >= news.fakeCount ? 1 : 0;
 
           return (
-            <div
+            <article
               key={news.id}
-              className="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl transition-all hover:border-slate-600 space-y-4"
+              className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-4"
             >
-              {/* Header: News ID, Certificate Action and Verdict Badge */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/60 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded bg-slate-700 text-slate-300">
-                    News ID #{news.id}
+              {/* Header: News ID and Verdict */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-[#6E7180]">
+                  <span className="font-bold text-[#12131A] tabular-nums">
+                    CLAIM #{String(news.id).padStart(4, '0')}
                   </span>
-                  <button
-                    onClick={() => this.openCertificate(news, parsed, nlp, synthAuth, isFinalAuthentic)}
-                    type="button"
-                    className="text-xs font-bold px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  >
-                    <span>📜 Export Certificate (PDF)</span>
-                  </button>
+                  <span>•</span>
+                  <span>{parsed.source || 'Direct Submission'}</span>
                 </div>
-
                 <span
-                  className={`text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
                     isFinalAuthentic
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                      ? 'bg-[#D8F3DC] text-[#1B4332]'
+                      : 'bg-[#12131A] text-[#FFFFFF]'
                   }`}
                 >
-                  {isFinalAuthentic ? '✓ Verified Authentic' : '⚠ Flagged Misinformation'}
+                  {isFinalAuthentic ? 'Verified Authentic' : 'Flagged Misinformation'}
                 </span>
               </div>
 
               {/* Detected Media Preview */}
               {parsed.image && (
-                <div className="max-h-56 overflow-hidden rounded-xl border border-slate-700 bg-black/40 flex items-center justify-center">
-                  <img src={parsed.image} alt="News media" className="max-h-56 object-contain w-full" />
+                <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-2 rounded-lg max-h-56 flex items-center justify-center">
+                  <img src={parsed.image} alt="News media" className="max-h-52 object-contain w-full rounded" />
                 </div>
               )}
 
               {/* News Headline */}
-              <h3 className="text-lg md:text-xl font-bold text-white leading-snug">
-                "{headlineText}"
+              <h3 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#12131A]">
+                {headlineText}
               </h3>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {parsed.source && (
-                  <div className="text-xs text-sky-400 font-semibold">
-                    Origin: {parsed.source}
+              {/* Three-Tier Consensus Breakdown (Key-Value Data List + Ratio Bar) */}
+              <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-xl text-xs space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[#6E7180]">01 / Blockchain Consensus</span>
+                    <span className="font-bold text-[#12131A] tabular-nums">
+                      {humanAuth.toFixed(1)}% Authentic ({news.voteCount} Real / {news.fakeCount} Fake)
+                    </span>
                   </div>
-                )}
+                  <div className="w-full h-1.5 rounded-full bg-[#C2B9AA] overflow-hidden">
+                    <div className="h-full bg-[#12131A]" style={{ width: `${humanAuth}%` }} />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-2 border-t border-[#C2B9AA]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[#6E7180]">02 / Transformer NLP</span>
+                    <span className="font-bold text-[#12131A] tabular-nums">
+                      {nlpAuth}% Authentic (Pred: {nlp.prediction})
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-[#C2B9AA] overflow-hidden">
+                    <div className="h-full bg-[#6E7180]" style={{ width: `${nlpAuth}%` }} />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-[#C2B9AA] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[#6E7180]">03 / Final Synthesis (50/50)</span>
+                  <span className={`font-bold tabular-nums ${isFinalAuthentic ? 'text-[#1B4332]' : 'text-[#12131A]'}`}>
+                    {synthAuth}% Authentic / {synthFake}% Misinfo • {isFinalAuthentic ? 'Legitimate' : 'Misinformation'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-1 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() =>
@@ -321,105 +361,32 @@ export default class Result extends Component {
                       },
                     })
                   }
-                  className="text-xs bg-slate-700/80 hover:bg-slate-700 text-sky-300 hover:text-white px-3 py-1 rounded-lg border border-slate-600 font-medium transition-colors inline-flex items-center gap-1"
+                  className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                 >
-                  📖 View Full Story & XAI Breakdown &rarr;
+                  Inspect Evidence & XAI
                 </button>
-              </div>
-
-              {/* Keywords and Flags */}
-              {nlp.keywords && nlp.keywords.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-slate-400">NLP Extracted Keywords:</span>
-                  {nlp.keywords.map((kw, idx) => (
-                    <span
-                      key={idx}
-                      className="text-xs px-2 py-0.5 rounded bg-sky-950/60 border border-sky-800/50 text-sky-300"
-                    >
-                      #{kw}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Three-Column Comparison Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* 1. Blockchain Consensus */}
-                <div className="bg-slate-900/70 border border-slate-700/80 p-4 rounded-xl">
-                  <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
-                    1. Blockchain Expert Consensus
-                  </div>
-                  <div className="text-2xl font-black text-sky-400 mb-1">
-                    {humanAuth.toFixed(1)}% <span className="text-xs text-slate-400 font-normal">Authentic</span>
-                  </div>
-                  <div className="text-xs text-slate-400 space-y-0.5">
-                    <div>Authentic Votes: <strong className="text-white">{news.voteCount}</strong></div>
-                    <div>Fake Votes: <strong className="text-white">{news.fakeCount}</strong></div>
-                    <div>Total Votes Cast: <strong className="text-white">{totalVotes}</strong></div>
-                  </div>
-                </div>
-
-                {/* 2. Machine NLP Evaluation */}
-                <div className="bg-slate-900/70 border border-slate-700/80 p-4 rounded-xl">
-                  <div className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-2">
-                    2. Deep Learning (NLP / BERT)
-                  </div>
-                  <div className="text-2xl font-black text-indigo-400 mb-1">
-                    {nlpAuth}% <span className="text-xs text-slate-400 font-normal">Authentic</span>
-                  </div>
-                  <div className="text-xs text-slate-400 space-y-0.5">
-                    <div>Model Classification: <strong className="text-white">{nlp.prediction}</strong></div>
-                    <div>Fake Probability: <strong className="text-white">{nlpFake}%</strong></div>
-                    <div>Confidence: <strong className="text-white">{((nlp.confidence || 0.85) * 100).toFixed(0)}%</strong></div>
-                  </div>
-                </div>
-
-                {/* 3. Synthesized Final Result */}
-                <div className="bg-slate-900/70 border border-sky-600/50 p-4 rounded-xl relative overflow-hidden">
-                  <div className="text-xs text-sky-300 font-semibold uppercase tracking-wider mb-2">
-                    3. Synthesized Final Verdict
-                  </div>
-                  <div className={`text-2xl font-black mb-1 ${isFinalAuthentic ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {synthAuth}% <span className="text-xs text-slate-400 font-normal">Authenticity Index</span>
-                  </div>
-                  <div className="text-xs text-slate-400 space-y-0.5">
-                    <div>Misinformation Index: <strong className="text-white">{synthFake}%</strong></div>
-                    <div>Formula: <strong className="text-white">50% Human + 50% AI</strong></div>
-                    <div>Status: <strong className={isFinalAuthentic ? 'text-emerald-400' : 'text-rose-400'}>
-                      {isFinalAuthentic ? 'Legitimate' : 'Misleading / Fake'}
-                    </strong></div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Credibility Signals Banner */}
-              {nlp.credibility_flags && nlp.credibility_flags.length > 0 && (
-                <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-3 text-xs text-slate-300">
-                  <strong className="text-slate-200">AI Linguistic Signals: </strong>
-                  {nlp.credibility_flags.join(' • ')}
-                </div>
-              )}
-
-              {/* Continuous Learning Feedback Sync Action */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-700/60">
-                <span className="text-xs text-slate-400">
-                  Continuous Learning: Retrain NLP model with human consensus
-                </span>
+                <button
+                  onClick={() => this.openCertificate(news, parsed, nlp, synthAuth, isFinalAuthentic)}
+                  type="button"
+                  className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Export Certificate
+                </button>
                 {syncedFeedback[news.id] ? (
-                  <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    ✓ Feedback Assimilated into NLP Model
+                  <span className="px-2.5 py-1 rounded-md bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold">
+                    Feedback Assimilated
                   </span>
                 ) : (
                   <button
                     onClick={() => this.handleSyncFeedback(news, groundTruthLabel)}
                     disabled={syncLoading[news.id]}
-                    className="bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-medium text-xs py-2 px-4 rounded-lg transition-colors flex items-center gap-1.5"
+                    className="text-xs text-[#6E7180] hover:text-[#12131A] font-semibold px-3 py-2 transition-colors cursor-pointer"
                   >
-                    {syncLoading[news.id] ? 'Updating Model...' : '🔄 Feed Consensus into Continuous NLP'}
+                    {syncLoading[news.id] ? 'Updating Model...' : 'Sync to Continuous NLP →'}
                   </button>
                 )}
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
@@ -474,160 +441,171 @@ export default class Result extends Component {
 
     return (
       <div className="space-y-6 animate-fade-in">
-        {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-800/90 border border-slate-700 p-4 rounded-2xl shadow-lg">
-            <span className="text-xs text-slate-400 font-medium block">Total Evaluated</span>
-            <div className="text-2xl md:text-3xl font-extrabold text-white mt-1">{totalNews}</div>
-            <span className="text-[10px] text-slate-500 font-mono mt-0.5 block">{totalVotesCast} on-chain votes</span>
+        {/* Obsidian KPI Summary Stack */}
+        <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C2B9AA] gap-4 lg:gap-0">
+          <div className="lg:pr-6">
+            <span className="text-xs text-[#5C5952] block">Total Evaluated</span>
+            <div className="text-2xl font-bold text-[#12131A] tabular-nums mt-1">{totalNews}</div>
+            <span className="text-[11px] text-[#5C5952] mt-0.5 block tabular-nums">{totalVotesCast} on-chain votes</span>
           </div>
 
-          <div className="bg-slate-800/90 border border-emerald-500/30 p-4 rounded-2xl shadow-lg">
-            <span className="text-xs text-emerald-400 font-medium block">Authentic Verified</span>
-            <div className="text-2xl md:text-3xl font-extrabold text-emerald-300 mt-1">{authRate}%</div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">{totalAuthentic} of {totalNews} articles</span>
+          <div className="pt-3 lg:pt-0 lg:px-6">
+            <span className="text-xs text-[#5C5952] block">Authentic Verified</span>
+            <div className="text-2xl font-bold text-[#12131A] tabular-nums mt-1">{authRate}%</div>
+            <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] mt-1 tabular-nums">
+              {totalAuthentic} of {totalNews} claims
+            </span>
           </div>
 
-          <div className="bg-slate-800/90 border border-rose-500/30 p-4 rounded-2xl shadow-lg">
-            <span className="text-xs text-rose-400 font-medium block">Flagged Misinformation</span>
-            <div className="text-2xl md:text-3xl font-extrabold text-rose-300 mt-1">{misinfoRate}%</div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">{totalMisinfo} of {totalNews} articles</span>
+          <div className="pt-3 lg:pt-0 lg:px-6">
+            <span className="text-xs text-[#5C5952] block">Flagged Misinfo</span>
+            <div className="text-2xl font-bold text-[#12131A] tabular-nums mt-1">{misinfoRate}%</div>
+            <span className="text-[11px] text-[#5C5952] mt-0.5 block tabular-nums">{totalMisinfo} of {totalNews} claims</span>
           </div>
 
-          <div className="bg-slate-800/90 border border-indigo-500/30 p-4 rounded-2xl shadow-lg">
-            <span className="text-xs text-indigo-400 font-medium block">Human-AI Alignment</span>
-            <div className="text-2xl md:text-3xl font-extrabold text-indigo-300 mt-1">{alignmentRate}%</div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">{alignedCount} consensus match</span>
+          <div className="pt-3 lg:pt-0 lg:pl-6">
+            <span className="text-xs text-[#5C5952] block">Human-AI Alignment</span>
+            <div className="text-2xl font-bold text-[#12131A] tabular-nums mt-1">{alignmentRate}%</div>
+            <span className="text-[11px] text-[#5C5952] mt-0.5 block tabular-nums">{alignedCount} consensus match</span>
           </div>
         </div>
 
-        {/* Visual Comparison Chart: Blockchain Human Consensus vs Deep Learning NLP */}
-        <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+        {/* Visual Comparison Chart */}
+        <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C2B9AA] pb-3">
             <div>
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-sm font-bold text-[#12131A]">
                 Human Consensus vs. AI Machine Credibility (%)
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Visualizing convergence and discrepancies between decentralized crowd evaluators and neural NLP classifications.
+              <p className="text-xs text-[#6E7180] mt-0.5">
+                Convergence between decentralized crowd evaluators and neural NLP classifications.
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1.5 text-sky-400 font-semibold">
-                <span className="h-3 w-3 rounded bg-sky-400 inline-block" /> Human Consensus %
+              <span className="flex items-center gap-1.5 text-[#12131A] font-semibold">
+                <span className="h-3 w-3 rounded bg-[#12131A] inline-block" /> Human %
               </span>
-              <span className="flex items-center gap-1.5 text-indigo-400 font-semibold">
-                <span className="h-3 w-3 rounded bg-indigo-400 inline-block" /> NLP Authenticity %
+              <span className="flex items-center gap-1.5 text-[#6E7180] font-semibold">
+                <span className="h-3 w-3 rounded bg-[#8E92A4] inline-block" /> NLP %
               </span>
             </div>
           </div>
 
-          {/* SVG Comparative Bar Chart */}
-          <div className="space-y-4">
-            {dataItems.map((item) => (
-              <div key={item.news.id} className="bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-400">
-                      #{item.news.id}
-                    </span>
-                    <span className="text-xs font-semibold text-white truncate max-w-md">
-                      {item.parsed.headline}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                      item.isAuthentic
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                    }`}>
-                      {item.isAuthentic ? 'Authentic' : 'Fake'} ({item.synthAuth}%)
-                    </span>
-                    <button
-                      onClick={() => this.openCertificate(item.news, item.parsed, item.nlp, item.synthAuth, item.isAuthentic)}
-                      className="text-[10px] font-semibold text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/30 border border-amber-500/30 px-2 py-0.5 rounded transition-colors"
-                    >
-                      Certificate 📄
-                    </button>
-                  </div>
-                </div>
-
-                {/* Progress Comparison Bars */}
-                <div className="space-y-1.5 pt-1">
-                  {/* Human Bar */}
-                  <div className="flex items-center gap-2">
-                    <span className="w-14 text-[10px] text-slate-400 font-medium">Human:</span>
-                    <div className="flex-1 bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-700/60 relative">
-                      <div
-                        className="bg-sky-500 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(5, item.humanAuth)}%` }}
-                      />
+          {/* Comparative Horizontal Bar Chart */}
+          <div className="space-y-3">
+            {dataItems.map((item) => {
+              const delta = Math.abs(item.humanAuth - item.nlpAuth).toFixed(1);
+              return (
+                <div key={item.news.id} className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-xl space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-bold text-[#12131A] tabular-nums">
+                        #{String(item.news.id).padStart(4, '0')}
+                      </span>
+                      <span className="font-bold text-[#12131A] truncate max-w-md">
+                        {item.parsed.headline}
+                      </span>
                     </div>
-                    <span className="w-12 text-right text-[11px] font-mono font-bold text-sky-400">
-                      {item.humanAuth}%
-                    </span>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className="text-[11px] text-[#6E7180] tabular-nums">
+                        Delta: {delta}%
+                      </span>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md tabular-nums ${
+                          item.isAuthentic
+                            ? 'bg-[#D8F3DC] text-[#1B4332]'
+                            : 'bg-[#12131A] text-[#FFFFFF]'
+                        }`}
+                      >
+                        {item.isAuthentic ? 'Authentic' : 'Misinfo'} ({item.synthAuth}%)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => this.openCertificate(item.news, item.parsed, item.nlp, item.synthAuth, item.isAuthentic)}
+                        className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] font-bold px-2.5 py-1 rounded-md text-[11px] cursor-pointer transition-colors"
+                      >
+                        Certificate
+                      </button>
+                    </div>
                   </div>
 
-                  {/* AI Bar */}
-                  <div className="flex items-center gap-2">
-                    <span className="w-14 text-[10px] text-slate-400 font-medium">AI NLP:</span>
-                    <div className="flex-1 bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-700/60 relative">
-                      <div
-                        className="bg-indigo-500 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(5, item.nlpAuth)}%` }}
-                      />
+                  {/* Horizontal Comparison Bars */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center gap-2.5 text-xs">
+                      <span className="w-16 text-[11px] text-[#6E7180] font-medium">Human:</span>
+                      <div className="flex-1 bg-[#C2B9AA] h-2.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-[#12131A] h-full rounded-full transition-all duration-300"
+                          style={{ width: `${Math.max(3, item.humanAuth)}%` }}
+                        />
+                      </div>
+                      <span className="w-14 text-right text-xs font-bold text-[#12131A] tabular-nums">
+                        {item.humanAuth}%
+                      </span>
                     </div>
-                    <span className="w-12 text-right text-[11px] font-mono font-bold text-indigo-400">
-                      {item.nlpAuth}%
-                    </span>
+
+                    <div className="flex items-center gap-2.5 text-xs">
+                      <span className="w-16 text-[11px] text-[#6E7180] font-medium">AI NLP:</span>
+                      <div className="flex-1 bg-[#C2B9AA] h-2.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-[#8E92A4] h-full rounded-full transition-all duration-300"
+                          style={{ width: `${Math.max(3, item.nlpAuth)}%` }}
+                        />
+                      </div>
+                      <span className="w-14 text-right text-xs font-bold text-[#6E7180] tabular-nums">
+                        {item.nlpAuth}%
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Consensus Convergence Matrix */}
-        <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
-          <h3 className="text-lg font-bold text-white">Consensus Convergence Matrix</h3>
-          <p className="text-xs text-slate-400">
-            Categorizing articles based on whether Human Evaluators and Machine Intelligence arrived at identical or divergent conclusions.
-          </p>
+        <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-[#12131A]">Consensus Convergence Matrix</h3>
+            <p className="text-xs text-[#6E7180] mt-0.5">
+              Categorizing claims based on whether Human Evaluators and Transformer NLP reached identical or divergent conclusions.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-slate-900/80 border border-emerald-500/30 p-4 rounded-xl space-y-2">
-              <div className="text-xs font-bold text-emerald-400 uppercase tracking-wide flex items-center justify-between">
+            <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-xl space-y-2">
+              <div className="text-xs font-bold text-[#12131A] flex items-center justify-between">
                 <span>Unanimous Authentic</span>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] text-[11px] tabular-nums">
                   {dataItems.filter((i) => i.humanAuth >= 50 && i.nlpAuth >= 50).length}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Both on-chain human evaluators and AI neural networks classified the article as credible and authentic.
+              <p className="text-[11px] text-[#6E7180] leading-relaxed">
+                Both on-chain human evaluators and neural NLP classified the claim as credible.
               </p>
             </div>
 
-            <div className="bg-slate-900/80 border border-rose-500/30 p-4 rounded-xl space-y-2">
-              <div className="text-xs font-bold text-rose-400 uppercase tracking-wide flex items-center justify-between">
-                <span>Unanimous Misinformation</span>
-                <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">
+            <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-xl space-y-2">
+              <div className="text-xs font-bold text-[#12131A] flex items-center justify-between">
+                <span>Unanimous Misinfo</span>
+                <span className="px-2 py-0.5 rounded bg-[#12131A] text-[#FFFFFF] text-[11px] tabular-nums">
                   {dataItems.filter((i) => i.humanAuth < 50 && i.nlpAuth < 50).length}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Both consensus layers strongly flagged the statement as fabricated or intentionally deceptive misinformation.
+              <p className="text-[11px] text-[#6E7180] leading-relaxed">
+                Both consensus layers flagged the claim as fabricated or misleading.
               </p>
             </div>
 
-            <div className="bg-slate-900/80 border border-amber-500/30 p-4 rounded-xl space-y-2">
-              <div className="text-xs font-bold text-amber-400 uppercase tracking-wide flex items-center justify-between">
+            <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-xl space-y-2">
+              <div className="text-xs font-bold text-[#12131A] flex items-center justify-between">
                 <span>Divergent / Disputed</span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-[#C2B9AA] text-[#12131A] text-[11px] tabular-nums">
                   {dataItems.filter((i) => !i.aligned).length}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                Disagreements where human consensus broke from NLP prediction, resolved through weighted hybrid synthesis.
+              <p className="text-[11px] text-[#6E7180] leading-relaxed">
+                Human consensus diverged from NLP prediction, resolved via 50/50 hybrid synthesis.
               </p>
             </div>
           </div>
@@ -641,77 +619,56 @@ export default class Result extends Component {
 
     if (!this.state.web3) {
       return (
-        <>
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
-          <div className="flex items-center justify-center min-h-[60vh] text-slate-300">
-            Connecting to Web3 & Blockchain...
-          </div>
-        </>
+          <SkeletonLoader label="Connecting to Web3 & Blockchain..." />
+        </div>
       );
     }
 
     return (
-      <div className="md:ml-64 pt-16 md:pt-6 px-4 pb-12 min-h-screen">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
-        <div className="max-w-5xl mx-auto space-y-6">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 border border-sky-800/40 p-6 rounded-2xl shadow-xl">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 uppercase tracking-wide">
-                  Synthesis & Verification Engine
-                </span>
-                <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">
-                  Blockchain & NLP Integrated Final Outcomes
-                </h1>
-                <p className="text-slate-400 text-xs md:text-sm mt-1">
-                  Dual-layer verification combining Ethereum smart contract consensus with Continuous Deep Learning NLP.
-                </p>
-              </div>
+        <TopHeader
+          account={this.state.account}
+          tickerText={`NLP_CORE = ${this.state.nlpServiceOnline ? 'ONLINE (5000)' : 'FALLBACK'} • 50% L1 + 50% NLP`}
+          badgeText="DUAL AI SYNTHESIS"
+        />
 
-              {/* View Switcher & NLP Service Status */}
-              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
-                <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      this.state.nlpServiceOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-                    }`}
-                  />
-                  <div className="text-xs">
-                    <span className="text-slate-300 font-medium">
-                      NLP (5000):{' '}
-                      <strong className={this.state.nlpServiceOnline ? 'text-emerald-400' : 'text-amber-400'}>
-                        {this.state.nlpServiceOnline ? 'Live' : 'Fallback'}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
+        <div className="w-full max-w-6xl mx-auto py-6 px-4 md:px-8 space-y-6">
+          {/* Page Header & Segmented View Toggle */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7180]">
+                Deep Learning & On-Chain Synthesis
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] mt-1">
+                Dual-Consensus Final Outcomes
+              </h1>
+            </div>
 
-                {/* View Mode Toggle */}
-                <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
-                  <button
-                    onClick={() => this.setState({ viewMode: 'cards' })}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      this.state.viewMode === 'cards'
-                        ? 'bg-sky-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    📋 Outcome Cards
-                  </button>
-                  <button
-                    onClick={() => this.setState({ viewMode: 'analytics' })}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      this.state.viewMode === 'analytics'
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    📊 Visual Analytics
-                  </button>
-                </div>
-              </div>
+            <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA] text-xs self-start sm:self-auto">
+              <button
+                onClick={() => this.setState({ viewMode: 'cards' })}
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                  this.state.viewMode === 'cards'
+                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                }`}
+              >
+                Outcome Cards
+              </button>
+              <button
+                onClick={() => this.setState({ viewMode: 'analytics' })}
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                  this.state.viewMode === 'analytics'
+                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                }`}
+              >
+                Visual Analytics
+              </button>
             </div>
           </div>
 
@@ -719,16 +676,21 @@ export default class Result extends Component {
           {!this.state.isElStarted && !this.state.isElEnded ? (
             <NotInit />
           ) : this.state.isElStarted && !this.state.isElEnded ? (
-            <div className="bg-slate-800 border border-slate-700 text-white p-8 rounded-2xl text-center shadow-lg">
-              <h3 className="text-xl font-bold mb-2">Evaluation Round in Progress</h3>
-              <p className="text-slate-300 text-sm mb-4">
-                Verified evaluators are currently casting votes on-chain. Final synthesized outcomes will appear once the administrator concludes the evaluation round.
-              </p>
+            <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5 max-w-xl">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold">
+                  Round Active
+                </span>
+                <h2 className="text-xl font-bold text-[#12131A]">Evaluation Round In Progress</h2>
+                <p className="text-xs text-[#5C5952]">
+                  Verified evaluators are casting votes on-chain. Final synthesized outcomes appear once the administrator concludes the evaluation round.
+                </p>
+              </div>
               <Link
                 to="/Voting"
-                className="inline-block bg-sky-600 hover:bg-sky-500 text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors"
+                className="bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors flex-shrink-0"
               >
-                Go to Voting Page &rarr;
+                Go to Active Voting
               </Link>
             </div>
           ) : !this.state.isElStarted && this.state.isElEnded ? (
@@ -739,7 +701,7 @@ export default class Result extends Component {
                 this.renderVisualAnalytics()
               )
             ) : (
-              <div className="bg-slate-800 border border-slate-700 p-8 rounded-2xl text-center text-slate-400">
+              <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
                 No news items found on this blockchain round.
               </div>
             )

@@ -1,19 +1,22 @@
 import React, { Component } from "react";
+import { FileText, Globe, Upload, Cpu, Database, ShieldCheck } from "lucide-react";
 
 import NavbarAdmin from "../../Navbar/NavigationAdmin";
 import Navbar from "../../Navbar/Navigation";
+import TopHeader from "../../Navbar/TopHeader";
+import SkeletonLoader from "../../SkeletonLoader";
 import AdminOnly from "../../AdminOnly";
 import NewsDetailModal from "../../NewsDetailModal";
 import ConfirmModal from "../../ConfirmModal";
 
 import getWeb3 from "../../../getWeb3";
 import newsDetection from "../../../contracts/newsDetection.json";
+import { pinEvidenceToIPFS, formatCID } from "../../../utils/ipfs";
 
-import "./AddNews.css";
 
 const NLP_API_URL = "http://127.0.0.1:5000";
 
-// Helper to safely parse newsPost whether it's plain text or structured JSON
+// Helper to safely parse newsPost whether it's plain text, pipe-delimited, or structured JSON
 export function parseNewsPost(rawPost) {
   if (typeof rawPost === "string" && rawPost.startsWith("{") && rawPost.endsWith("}")) {
     try {
@@ -23,9 +26,28 @@ export function parseNewsPost(rawPost) {
         image: parsed.image || null,
         source: parsed.source || null,
         body: parsed.body || null,
+        url: parsed.url || null,
+        ipfs_cid: parsed.ipfs_cid || null,
       };
     } catch {
-      // Fallback to raw string
+      // Fallback to pipe/raw string
+    }
+  }
+  if (typeof rawPost === "string" && rawPost.includes("|")) {
+    const parts = rawPost.split("|").map((p) => p.trim());
+    if (parts.length >= 2) {
+      const urlCandidate = parts.find((p) => /^https?:\/\//i.test(p)) || null;
+      const cleanParts = parts.filter(
+        (p) => p && p !== urlCandidate && !/^(true|false)$/i.test(p)
+      );
+      return {
+        headline: cleanParts[0] || rawPost,
+        source: cleanParts[1] || null,
+        body: cleanParts.slice(2).join(" — ") || null,
+        url: urlCandidate,
+        image: null,
+        ipfs_cid: null,
+      };
     }
   }
   return {
@@ -33,6 +55,8 @@ export function parseNewsPost(rawPost) {
     image: null,
     source: null,
     body: null,
+    url: null,
+    ipfs_cid: null,
   };
 }
 
@@ -352,13 +376,34 @@ export default class AddNews extends Component {
 
     this.setState({ isSigningTx: true });
 
-    // Package as structured JSON so readers can display images, source link, and body text
+    let pinnedCid = null;
+    try {
+      const ipfsRes = await pinEvidenceToIPFS(
+        {
+          headline: headline.trim(),
+          source: source || null,
+          image: image || null,
+          url: url || null,
+          body: body ? body.substring(0, 1500) : headline.trim(),
+          timestamp: new Date().toISOString(),
+        },
+        "factverify_claim.json"
+      );
+      if (ipfsRes && ipfsRes.cid) {
+        pinnedCid = ipfsRes.cid;
+      }
+    } catch (ipfsErr) {
+      console.warn("IPFS pin fallback:", ipfsErr);
+    }
+
+    // Package as structured JSON so readers can display images, source link, body text, and IPFS CID
     const onChainPayload = JSON.stringify({
       headline: headline.trim(),
       source: source || null,
       image: image || null,
       url: url || null,
       body: body ? body.substring(0, 1500) : headline.trim(),
+      ipfs_cid: pinnedCid,
     });
 
     try {
@@ -384,12 +429,10 @@ export default class AddNews extends Component {
   render() {
     if (!this.state.web3) {
       return (
-        <>
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
           {this.state.isAdmin ? <NavbarAdmin /> : <Navbar />}
-          <div className="flex items-center justify-center min-h-[60vh] text-slate-300">
-            Loading Web3, accounts, and contract...
-          </div>
-        </>
+          <SkeletonLoader label="Loading Claim Publisher..." />
+        </div>
       );
     }
 
@@ -406,272 +449,314 @@ export default class AddNews extends Component {
       this.state;
 
     return (
-      <div className="md:ml-64 pt-16 md:pt-6 px-4 pb-12 min-h-screen">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
         <NavbarAdmin />
 
-        <div className="max-w-4xl mx-auto space-y-6">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 border border-slate-700/80 p-6 rounded-2xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <TopHeader
+          account={this.state.account}
+          tickerText={`NLP_EXTRACTOR (5000) = ${this.state.nlpServerOnline ? "ONLINE" : "OFFLINE"} • CLAIMS: ${this.state.newss.length}`}
+          badgeText="CLAIM PUBLISHER"
+        />
+
+        <div className="w-full max-w-6xl mx-auto py-6 px-4 md:px-8 space-y-6">
+          {/* Page Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 uppercase tracking-wide">
-                Admin Publisher
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7180]">
+                Evidence Ingestion
               </span>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">
-                Add & Manage News Articles
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] mt-1">
+                Publish News & Claims
               </h1>
-              <p className="text-slate-400 text-xs md:text-sm mt-1">
-                Extract news headlines, text, and media from <strong>Web URLs</strong> or <strong>Documents (PDF / Word)</strong>, preview with AI analysis, and sign to Ethereum on-chain.
-              </p>
             </div>
-
-            {/* Server Online Badge */}
-            <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3.5 py-2 rounded-xl flex-shrink-0">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  this.state.nlpServerOnline ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
-                }`}
-              />
-              <div className="text-xs">
-                <div className="text-slate-300 font-medium">
-                  Extractor API (5000):{" "}
-                  <strong className={this.state.nlpServerOnline ? "text-emerald-400" : "text-amber-400"}>
-                    {this.state.nlpServerOnline ? "Online" : "Offline"}
-                  </strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Offline Warning Banner */}
-          {!this.state.nlpServerOnline && (
-            <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">⚠</span>
-                <span>
-                  <strong>Python Extractor Service is Offline:</strong> To auto-detect web URLs and PDF/Word files, open a terminal and run <code className="bg-slate-900 px-2 py-0.5 rounded text-white font-mono">python nlp_server.py</code> (or select Option <strong>[5]</strong> in <strong>run.bat</strong>).
-                </span>
-              </div>
+            {!this.state.nlpServerOnline && (
               <button
                 type="button"
                 onClick={this.checkNlpHealth}
-                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap"
+                className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
               >
-                ↻ Re-check Status
+                Re-check NLP API
               </button>
-            </div>
-          )}
-
-          {/* Multi-Source Selector Tabs */}
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <div className="flex flex-wrap border-b border-slate-700 pb-4 gap-2 mb-6">
-              <button
-                type="button"
-                onClick={() => this.setState({ activeTab: "text", extractError: null })}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeTab === "text"
-                    ? "bg-sky-600 text-white shadow"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700"
-                }`}
-              >
-                ✍️ Direct Headline Text
-              </button>
-              <button
-                type="button"
-                onClick={() => this.setState({ activeTab: "url", extractError: null })}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeTab === "url"
-                    ? "bg-sky-600 text-white shadow"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700"
-                }`}
-              >
-                🌐 Web Article Link (URL)
-              </button>
-              <button
-                type="button"
-                onClick={() => this.setState({ activeTab: "file", extractError: null })}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeTab === "file"
-                    ? "bg-sky-600 text-white shadow"
-                    : "text-slate-400 hover:text-white hover:bg-slate-700"
-                }`}
-              >
-                📄 Upload Document (PDF / Word / TXT)
-              </button>
-            </div>
-
-            {/* Error Message */}
-            {extractError && (
-              <div className="mb-5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                <span>⚠</span> {extractError}
-              </div>
-            )}
-
-            {/* Tab 1: Direct Text Form */}
-            {activeTab === "text" && (
-              <form onSubmit={this.handleTextSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                    News Statement / Headline
-                  </label>
-                  <textarea
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-white text-sm focus:outline-none focus:border-sky-500 transition-colors"
-                    rows="3"
-                    placeholder="e.g. World Health Organization confirmed updated guidance on health protocols..."
-                    value={this.state.textInput}
-                    onChange={(e) => this.setState({ textInput: e.target.value })}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={this.state.textInput.trim().length < 5 || isExtracting}
-                  className="w-full bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
-                >
-                  {isExtracting ? "Analyzing Statement..." : "Preview & Verify Before Signing →"}
-                </button>
-              </form>
-            )}
-
-            {/* Tab 2: Web Link Form */}
-            {activeTab === "url" && (
-              <form onSubmit={this.handleUrlExtract} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                    News Article URL / Web Link
-                  </label>
-                  <input
-                    type="url"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-white text-sm focus:outline-none focus:border-sky-500 transition-colors"
-                    placeholder="https://www.reuters.com/world/... or https://bbc.com/news/..."
-                    value={this.state.urlInput}
-                    onChange={(e) => this.setState({ urlInput: e.target.value })}
-                  />
-                  <span className="text-[11px] text-slate-500 mt-1 block">
-                    Our NLP microservice will fetch the page, extract the headline, body text, and featured image automatically.
-                  </span>
-                </div>
-                <button
-                  type="submit"
-                  disabled={this.state.urlInput.trim().length < 8 || isExtracting}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
-                >
-                  {isExtracting ? "Extracting Article Content & Media..." : "🌐 Fetch & Auto-Detect Content →"}
-                </button>
-              </form>
-            )}
-
-            {/* Tab 3: Document Upload Form */}
-            {activeTab === "file" && (
-              <form onSubmit={this.handleFileExtract} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                    Upload News Document (.PDF, .DOCX, .TXT)
-                  </label>
-                  <div
-                    onClick={() => this.fileInputRef.current && this.fileInputRef.current.click()}
-                    className="border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-8 text-center cursor-pointer transition-colors bg-slate-900/50"
-                  >
-                    <input
-                      ref={this.fileInputRef}
-                      type="file"
-                      accept=".pdf,.docx,.doc,.txt"
-                      onChange={this.handleFileChange}
-                      className="hidden"
-                    />
-                    <div className="text-3xl mb-2">📁</div>
-                    <p className="text-sm font-semibold text-white">
-                      {this.state.selectedFile ? this.state.selectedFile.name : "Click to select or drop document here"}
-                    </p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Supports PDF, Microsoft Word (.docx), and Text files. Extracts text and embedded figures automatically.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  disabled={!this.state.selectedFile || isExtracting}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 text-white font-bold py-3 px-6 rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
-                >
-                  {isExtracting ? "Scanning Document & Extracting Media..." : "📄 Extract Document & Preview →"}
-                </button>
-              </form>
             )}
           </div>
 
-          {/* Published News List */}
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-lg font-bold text-white">Published News on Blockchain</h4>
-              <span className="text-xs px-2.5 py-1 rounded bg-slate-700 text-slate-300 font-mono">
+          {/* Two-Column Asymmetric Dashboard Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column: Primary White Interactive Ingestion Card */}
+            <div className="lg:col-span-7 bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-5">
+              {/* Segmented Tab Bar */}
+              <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA] text-xs">
+                <button
+                  type="button"
+                  onClick={() => this.setState({ activeTab: "text", extractError: null })}
+                  className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    activeTab === "text"
+                      ? "bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]"
+                      : "text-[#6E7180] hover:text-[#12131A] border border-transparent"
+                  }`}
+                >
+                  <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Direct Text</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => this.setState({ activeTab: "url", extractError: null })}
+                  className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    activeTab === "url"
+                      ? "bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]"
+                      : "text-[#6E7180] hover:text-[#12131A] border border-transparent"
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Web URL</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => this.setState({ activeTab: "file", extractError: null })}
+                  className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                    activeTab === "file"
+                      ? "bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]"
+                      : "text-[#6E7180] hover:text-[#12131A] border border-transparent"
+                  }`}
+                >
+                  <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>Upload Doc</span>
+                </button>
+              </div>
+
+              {/* Error Message */}
+              {extractError && (
+                <div className="p-3 rounded-lg bg-[#D1C9BC] border border-[#12131A] text-xs text-[#12131A] font-medium">
+                  Error: {extractError}
+                </div>
+              )}
+
+              {/* Tab 1: Direct Text Form */}
+              {activeTab === "text" && (
+                <form onSubmit={this.handleTextSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#6E7180] mb-1.5">
+                      Headline / News Statement *
+                    </label>
+                    <textarea
+                      className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-3 rounded-lg text-xs leading-relaxed outline-none transition-colors"
+                      rows="4"
+                      placeholder="e.g. World Health Organization confirmed updated guidance on health protocols..."
+                      value={this.state.textInput}
+                      onChange={(e) => this.setState({ textInput: e.target.value })}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={this.state.textInput.trim().length < 5 || isExtracting}
+                    className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                  >
+                    {isExtracting ? "Analyzing Statement..." : "Preview & Verify Claim"}
+                  </button>
+                </form>
+              )}
+
+              {/* Tab 2: Web Link Form */}
+              {activeTab === "url" && (
+                <form onSubmit={this.handleUrlExtract} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#6E7180] mb-1.5">
+                      Article URL *
+                    </label>
+                    <input
+                      type="url"
+                      className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-3 rounded-lg text-xs outline-none transition-colors"
+                      placeholder="https://www.reuters.com/world/..."
+                      value={this.state.urlInput}
+                      onChange={(e) => this.setState({ urlInput: e.target.value })}
+                    />
+                    <span className="text-[11px] text-[#6E7180] mt-1.5 block">
+                      FastAPI microservice fetches DOM, extracts headline, body text, and featured media.
+                    </span>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={this.state.urlInput.trim().length < 8 || isExtracting}
+                    className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                  >
+                    {isExtracting ? "Extracting Content & Media..." : "Fetch & Auto-Detect"}
+                  </button>
+                </form>
+              )}
+
+              {/* Tab 3: Document Upload Form */}
+              {activeTab === "file" && (
+                <form onSubmit={this.handleFileExtract} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#6E7180] mb-1.5">
+                      Upload Document (.PDF, .DOCX, .TXT) *
+                    </label>
+                    <div
+                      onClick={() => this.fileInputRef.current && this.fileInputRef.current.click()}
+                      className="bg-[#DDD7CC] hover:bg-[#D1C9BC] border border-dashed border-[#C2B9AA] hover:border-[#12131A] p-8 rounded-xl text-center cursor-pointer transition-colors"
+                    >
+                      <input
+                        ref={this.fileInputRef}
+                        type="file"
+                        accept=".pdf,.docx,.doc,.txt"
+                        onChange={this.handleFileChange}
+                        className="hidden"
+                      />
+                      <p className="text-xs font-bold text-[#12131A]">
+                        {this.state.selectedFile ? this.state.selectedFile.name : "Click to select or drop document"}
+                      </p>
+                      <p className="text-[11px] text-[#6E7180] mt-1">
+                        PDF, DOCX, TXT. Embedded figures extracted and pinned to IPFS.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!this.state.selectedFile || isExtracting}
+                    className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                  >
+                    {isExtracting ? "Scanning Document & Media..." : "Extract Document & Preview"}
+                  </button>
+                </form>
+              )}
+
+              {/* Key-Value Summary Footer */}
+              <div className="border-t border-[#C2B9AA] pt-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#6E7180]">Commit Target</span>
+                  <span className="font-bold text-[#12131A]">Ethereum L1 + IPFS</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#6E7180]">NLP Pre-Scan</span>
+                  <span className="font-bold text-[#12131A] tabular-nums">
+                    {this.state.nlpServerOnline ? "Enabled (Port 5000)" : "Offline"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Unified Obsidian Stats Stack */}
+            <div className="lg:col-span-5 bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 divide-y divide-[#C2B9AA]">
+              <div className="pb-5 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-xs text-[#5C5952] block">Published Claims</span>
+                  <div className="text-2xl font-bold text-[#12131A] tabular-nums">
+                    {this.state.newss.length}
+                  </div>
+                  <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332]">
+                    On-Chain Registry
+                  </span>
+                </div>
+                <div className="h-10 w-10 rounded-full bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center">
+                  <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
+                </div>
+              </div>
+
+              <div className="py-5 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-xs text-[#5C5952] block">Extractor Microservice</span>
+                  <div className="text-xl font-bold text-[#12131A] tabular-nums">
+                    {this.state.nlpServerOnline ? "ONLINE" : "OFFLINE"}
+                  </div>
+                  <span className="text-[11px] text-[#5C5952]">FastAPI Port 5000</span>
+                </div>
+                <div className="h-10 w-10 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+                  <Cpu className="h-5 w-5" strokeWidth={1.5} />
+                </div>
+              </div>
+
+              <div className="pt-5 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-xs text-[#5C5952] block">Evidence Storage</span>
+                  <div className="text-xl font-bold text-[#12131A]">IPFS Pinning</div>
+                  <span className="text-[11px] text-[#5C5952]">Content-addressed CIDs</span>
+                </div>
+                <div className="h-10 w-10 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+                  <Database className="h-5 w-5" strokeWidth={1.5} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Published Claims List */}
+          <section className="space-y-4 pt-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold tracking-[-0.02em] text-[#12131A]">
+                Published Claims on Blockchain
+              </h2>
+              <span className="text-xs text-[#6E7180] tabular-nums">
                 Total: {this.state.newss.length}
               </span>
             </div>
 
             {this.state.newss.length === 0 ? (
-              <p className="text-slate-400 text-xs">No news items published yet on this contract.</p>
+              <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-10 text-center text-[#6E7180] text-xs">
+                No claims published yet on this contract.
+              </div>
             ) : (
               <div className="space-y-3">
                 {this.state.newss.map((n) => (
-                  <div
+                  <article
                     key={n.id}
-                    className="bg-slate-900/80 border border-slate-700/60 p-4 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                    className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
-                    <div className="flex items-start justify-between w-full gap-3">
-                      <div className="flex items-start gap-3">
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-sky-400 flex-shrink-0">
-                          #{n.id}
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6E7180]">
+                        <span className="font-bold text-[#12131A] tabular-nums">
+                          CLAIM #{String(n.id).padStart(4, '0')}
                         </span>
-                        <div>
-                          <div className="text-slate-200 text-sm font-semibold">{n.parsed.headline}</div>
-                          {n.parsed.source && (
-                            <div className="text-xs text-sky-400 mt-0.5">Source: {n.parsed.source}</div>
-                          )}
-                        </div>
+                        <span>•</span>
+                        <span>{n.parsed.source || 'Direct'}</span>
+                        <span>•</span>
+                        <span className="tabular-nums">
+                          {n.parsed.ipfs_cid ? `IPFS: ${formatCID(n.parsed.ipfs_cid)}` : 'On-Chain'}
+                        </span>
                       </div>
 
-                      <div className="flex items-center gap-3 flex-shrink-0">
-                        {n.parsed.image && (
-                          <img
-                            src={n.parsed.image}
-                            alt="News media"
-                            className="h-12 w-16 object-cover rounded-lg border border-slate-700"
-                            onError={(e) => { e.target.style.display = 'none'; }}
-                          />
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => this.setState({ viewingNews: { id: n.id, ...n.parsed } })}
-                          className="text-xs bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white px-3 py-1.5 rounded-lg border border-sky-600/30 font-semibold transition-colors whitespace-nowrap"
-                        >
-                          📖 View News & Media
-                        </button>
-                      </div>
+                      <h3 className="text-sm font-bold text-[#12131A] tracking-[-0.02em]">
+                        {n.parsed.headline}
+                      </h3>
+
+                      {n.parsed.body && (
+                        <p className="max-w-2xl text-xs text-[#6E7180] line-clamp-2">
+                          {n.parsed.body}
+                        </p>
+                      )}
                     </div>
-                  </div>
+
+                    <button
+                      type="button"
+                      onClick={() => this.setState({ viewingNews: { id: n.id, ...n.parsed } })}
+                      className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex-shrink-0"
+                    >
+                      Inspect Evidence
+                    </button>
+                  </article>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         </div>
 
         {/* ----------------------------------------------------------- */}
         {/* PRE-DEPLOYMENT CONFIRMATION & VERIFICATION MODAL */}
         {/* ----------------------------------------------------------- */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#12131A]/60 font-mono">
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
               {/* Modal Title */}
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="border-b border-[#C2B9AA] pb-3 flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                  <span className="text-[10px] text-[#6E7180] uppercase tracking-widest font-bold">
                     Pre-Deployment Verification
                   </span>
-                  <h3 className="text-xl font-bold text-white mt-0.5">
-                    Confirm News Before Blockchain Signing
+                  <h3 className="text-base font-bold text-[#12131A] mt-0.5 tracking-[-0.02em]">
+                    Confirm Evidence Before Blockchain Commit
                   </h3>
                 </div>
                 <button
                   onClick={() => this.setState({ showConfirmModal: false })}
-                  className="text-slate-400 hover:text-white text-lg font-bold p-1"
+                  className="text-[#6E7180] hover:text-[#12131A] text-sm font-bold p-1 cursor-pointer"
                 >
                   ✕
                 </button>
@@ -680,14 +765,14 @@ export default class AddNews extends Component {
               {/* Detected Image Preview */}
               {previewData.image && (
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
-                    Detected Media / Article Image:
+                  <label className="text-xs font-medium text-[#6E7180] block mb-1.5">
+                    Detected Media
                   </label>
-                  <div className="rounded-xl overflow-hidden border border-slate-700 max-h-48 flex items-center justify-center bg-black/40">
+                  <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-2 rounded-lg max-h-48 flex items-center justify-center">
                     <img
                       src={previewData.image}
                       alt="Detected content"
-                      className="max-h-48 object-contain w-full"
+                      className="max-h-44 object-contain w-full rounded"
                     />
                   </div>
                 </div>
@@ -695,11 +780,11 @@ export default class AddNews extends Component {
 
               {/* Editable Headline */}
               <div>
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
-                  Headline to publish on Ethereum (Editable):
+                <label className="text-xs font-medium text-[#6E7180] block mb-1.5">
+                  Headline to publish on Ethereum (Editable)
                 </label>
                 <textarea
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:border-sky-500 font-semibold"
+                  className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] rounded-lg p-3 text-[#12131A] text-xs font-bold outline-none transition-colors"
                   rows="2"
                   value={previewData.headline}
                   onChange={(e) =>
@@ -712,23 +797,23 @@ export default class AddNews extends Component {
 
               {/* Source Tag */}
               {previewData.source && (
-                <div className="text-xs text-slate-400">
-                  Detected Origin: <strong className="text-sky-300">{previewData.source}</strong>
+                <div className="text-xs text-[#6E7180]">
+                  Origin: <span className="text-[#12131A] font-bold">{previewData.source}</span>
                 </div>
               )}
 
               {/* Full Extracted Text & Content Preview */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Full Extracted Text Content (Verify & Edit):
+                  <label className="text-xs font-medium text-[#6E7180]">
+                    Full Extracted Text
                   </label>
-                  <span className="text-[11px] text-slate-500 font-mono">
+                  <span className="text-[11px] text-[#6E7180] tabular-nums">
                     {(previewData.body || previewData.headline).length} chars
                   </span>
                 </div>
                 <textarea
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-slate-200 text-xs leading-relaxed max-h-48 overflow-y-auto font-sans focus:outline-none focus:border-sky-500"
+                  className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] rounded-lg p-3 text-[#12131A] text-xs leading-relaxed max-h-40 overflow-y-auto outline-none transition-colors"
                   rows="4"
                   value={previewData.body || previewData.headline}
                   onChange={(e) =>
@@ -742,16 +827,16 @@ export default class AddNews extends Component {
 
               {/* Live AI Pre-Scan Report */}
               {previewData.aiAnalysis && (
-                <div className="bg-slate-800/80 border border-indigo-700/40 rounded-xl p-4 text-xs space-y-2">
+                <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] p-4 rounded-xl text-xs space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-indigo-300 flex items-center gap-1.5">
-                      🤖 AI Linguistic Assessment (NLP):
+                    <span className="text-[#5C5952] uppercase tracking-wider text-[10px] font-bold">
+                      AI Linguistic Assessment (NLP)
                     </span>
                     <span
-                      className={`font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`font-bold px-2.5 py-0.5 rounded-md tabular-nums ${
                         previewData.aiAnalysis.prediction === "Authentic"
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                          : "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                          ? "bg-[#D8F3DC] text-[#1B4332]"
+                          : "bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A]"
                       }`}
                     >
                       {previewData.aiAnalysis.prediction} (
@@ -764,15 +849,15 @@ export default class AddNews extends Component {
 
                   {previewData.aiAnalysis.credibility_flags &&
                     previewData.aiAnalysis.credibility_flags.length > 0 && (
-                      <div className="text-slate-400">
+                      <div className="text-[#5C5952] text-[11px]">
                         Flags: {previewData.aiAnalysis.credibility_flags.join(" • ")}
                       </div>
                     )}
 
                   {previewData.aiAnalysis.keywords && previewData.aiAnalysis.keywords.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1">
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       {previewData.aiAnalysis.keywords.map((kw, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded bg-slate-900 text-slate-300 text-[11px]">
+                        <span key={i} className="px-2 py-0.5 rounded bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] text-[10px]">
                           #{kw}
                         </span>
                       ))}
@@ -782,11 +867,11 @@ export default class AddNews extends Component {
               )}
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-[#C2B9AA]">
                 <button
                   type="button"
                   onClick={() => this.setState({ showConfirmModal: false })}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold"
+                  className="w-full sm:w-auto bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                 >
                   Cancel / Edit
                 </button>
@@ -794,9 +879,9 @@ export default class AddNews extends Component {
                   type="button"
                   onClick={this.confirmAndSignTransaction}
                   disabled={isSigningTx}
-                  className="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-lg"
+                  className="w-full sm:w-auto bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
                 >
-                  {isSigningTx ? "Signing on MetaMask..." : "🦊 Confirm & Sign on MetaMask"}
+                  {isSigningTx ? "Signing on MetaMask..." : "Confirm & Sign on MetaMask"}
                 </button>
               </div>
             </div>

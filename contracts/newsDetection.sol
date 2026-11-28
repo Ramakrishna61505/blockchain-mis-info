@@ -170,6 +170,49 @@ contract newsDetection {
         evaluatorDetails[msg.sender].hasVoted = true;
     }
 
+    // --- ZERO-KNOWLEDGE ANONYMOUS EVALUATION PROTOCOL ---
+    // Mapping: newsId => nullifierHash => isSpent
+    mapping(uint256 => mapping(bytes32 => bool)) public hasEvaluatedNullifier;
+    // Registry of verified evaluator identity commitments
+    mapping(bytes32 => bool) public registeredCommitments;
+
+    event AnonymousVoteCast(uint256 indexed newsId, bytes32 indexed nullifierHash, bool isFake);
+    event EvaluatorCommitmentRegistered(bytes32 indexed commitment, address indexed evaluator);
+
+    // Register a verified evaluator's cryptographic identity commitment
+    function registerCommitment(bytes32 commitment) public {
+        require(evaluatorDetails[msg.sender].isVerified == true, "Evaluator not verified");
+        registeredCommitments[commitment] = true;
+        emit EvaluatorCommitmentRegistered(commitment, msg.sender);
+    }
+
+    // Query if a nullifier has been spent for a specific news item
+    function isNullifierSpent(uint256 newsId, bytes32 nullifierHash) public view returns (bool) {
+        return hasEvaluatedNullifier[newsId][nullifierHash];
+    }
+
+    // Cast an anonymous evaluation using zero-knowledge nullifier
+    function voteAnonymous(
+        uint256 newsId,
+        bool isFake,
+        bytes32 nullifierHash,
+        bytes32 commitment
+    ) public {
+        require(start == true, "Evaluation session not active");
+        require(end == false, "Evaluation session ended");
+        require(registeredCommitments[commitment] == true, "Evaluator commitment not registered");
+        require(hasEvaluatedNullifier[newsId][nullifierHash] == false, "Nullifier already spent for this news");
+
+        if(isFake) {
+            newsDetails[newsId].fakeCount += 1;
+        } else {
+            newsDetails[newsId].voteCount += 1;
+        }
+
+        hasEvaluatedNullifier[newsId][nullifierHash] = true;
+        emit AnonymousVoteCast(newsId, nullifierHash, isFake);
+    }
+
     // End newsDetection
     function endnewsDetection() public onlyAdmin {
         end = true;

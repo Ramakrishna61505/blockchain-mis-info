@@ -176,7 +176,7 @@
                         "name": "msg",
                         "nodeType": "Identifier",
                         "overloadedDeclarations": [],
-                        "referencedDeclaration": 443,
+                        "referencedDeclaration": 590,
                         "src": "208:3:0",
                         "typeDescriptions": {
                           "typeIdentifier": "t_magic_message",
@@ -280,7 +280,7 @@
                         "name": "msg",
                         "nodeType": "Identifier",
                         "overloadedDeclarations": [],
-                        "referencedDeclaration": 443,
+                        "referencedDeclaration": 590,
                         "src": "286:3:0",
                         "typeDescriptions": {
                           "typeIdentifier": "t_magic_message",
@@ -626,7 +626,7 @@
                                   "overloadedDeclarations": [
                                     null
                                   ],
-                                  "referencedDeclaration": 443,
+                                  "referencedDeclaration": 590,
                                   "type": "msg",
                                   "value": "msg"
                                 },
@@ -763,7 +763,7 @@
                                   "overloadedDeclarations": [
                                     null
                                   ],
-                                  "referencedDeclaration": 443,
+                                  "referencedDeclaration": 590,
                                   "type": "msg",
                                   "value": "msg"
                                 },
@@ -964,8 +964,8 @@
     "5777": {
       "events": {},
       "links": {},
-      "address": "0x475D75d7a66Ed2c21703D9cb2D38714dF0022a44",
-      "transactionHash": "0x164c39d550d585f8cb6a3fda535581ffbdafb24977aaff0c619aa5463c832bab"
+      "address": "0x317b2c766806D73EADd133e505f8A4382e4323A8",
+      "transactionHash": "0x2caa3e16507cdf5bb4d53ff165ff35714ec89aa5d5a1c0bf310d496516130b85"
     },
     "1658799417169": {
       "events": {},
@@ -1167,7 +1167,7 @@
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2026-11-22T07:58:46.221Z",
+  "updatedAt": "2026-11-28T10:10:27.429Z",
   "networkType": "ethereum",
   "devdoc": {
     "methods": {}

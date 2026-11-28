@@ -1,14 +1,8 @@
 import React, { useEffect } from 'react';
-import {
-  CheckCircleIcon,
-  ExclamationIcon,
-  InformationCircleIcon,
-  ShieldCheckIcon,
-} from '@heroicons/react/outline';
+import { X } from 'lucide-react';
 
 /**
- * Modern Web3 Confirmation & Alert Modal
- * Replaces native browser window.confirm / alert with animated glassmorphism UI.
+ * High-Contrast Light & Obsidian Confirmation Modal
  */
 export default function ConfirmModal({
   isOpen,
@@ -40,161 +34,105 @@ export default function ConfirmModal({
   const isVerdictFake = verdict === 'FAKE' || verdict?.toLowerCase().includes('fake');
   const isVerdictAuthentic = verdict === 'AUTHENTIC' || verdict?.toLowerCase().includes('authentic');
 
-  // Icon selector based on type or verdict
-  let iconComponent = (
-    <div className="h-12 w-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-500/20">
-      <InformationCircleIcon className="h-7 w-7" />
-    </div>
-  );
-
-  if (isVerdictFake || type === 'danger') {
-    iconComponent = (
-      <div className="h-12 w-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
-        <ExclamationIcon className="h-7 w-7" />
-      </div>
-    );
-  } else if (isVerdictAuthentic || type === 'success') {
-    iconComponent = (
-      <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-        <CheckCircleIcon className="h-7 w-7" />
-      </div>
-    );
-  } else if (type === 'warning') {
-    iconComponent = (
-      <div className="h-12 w-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
-        <ExclamationIcon className="h-7 w-7" />
-      </div>
-    );
-  }
-
-  // Button theme styling
-  let confirmBtnClass = 'bg-sky-600 hover:bg-sky-500 text-white';
-  if (isVerdictFake || type === 'danger') {
-    confirmBtnClass = 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-900/30';
-  } else if (isVerdictAuthentic || type === 'success') {
-    confirmBtnClass = 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30';
-  }
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#12131A]/60 font-mono">
       <div
-        className="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative overflow-hidden animate-scale-in"
+        className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl max-w-lg w-full p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Subtle decorative top glow */}
-        <div
-          className={`absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-24 rounded-full blur-3xl pointer-events-none opacity-25 ${
-            isVerdictFake ? 'bg-rose-500' : isVerdictAuthentic ? 'bg-emerald-500' : 'bg-sky-500'
-          }`}
-        />
-
-        {/* Content Container */}
-        <div className="relative space-y-5">
-          {/* Header row: Icon & Title */}
-          <div className="flex items-start gap-4">
-            {iconComponent}
-            <div className="flex-1">
-              <h3 className="text-xl font-extrabold text-white leading-tight">
-                {title || 'Confirm Action'}
-              </h3>
-              {newsId !== undefined && (
-                <span className="inline-block mt-1 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  Article #{newsId}
-                </span>
-              )}
-            </div>
-            {!isProcessing && (
-              <button
-                onClick={onClose}
-                className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors text-lg"
-                title="Close"
-              >
-                ✕
-              </button>
+        {/* Header Bar */}
+        <div className="border-b border-[#C2B9AA] pb-3 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-[#6E7180]">
+            <span className="px-2 py-0.5 rounded bg-[#D1C9BC] text-[#12131A] font-bold uppercase text-[10px]">
+              {type}
+            </span>
+            {newsId !== undefined && (
+              <span className="font-bold text-[#12131A] tabular-nums">
+                CLAIM #{String(newsId).padStart(4, '0')}
+              </span>
             )}
           </div>
-
-          {/* Headline Preview Box (if provided) */}
-          {headline && (
-            <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                News Statement Under Review
-              </span>
-              <p className="text-sm text-slate-200 font-medium italic line-clamp-3">
-                "{headline}"
-              </p>
-            </div>
+          {!isProcessing && (
+            <button
+              onClick={onClose}
+              className="text-[#6E7180] hover:text-[#12131A] p-1 cursor-pointer"
+              title="Close"
+            >
+              <X className="h-4 w-4" strokeWidth={1.75} />
+            </button>
           )}
+        </div>
 
-          {/* Verdict Highlight Pill (if evaluation action) */}
-          {verdict && (
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 text-xs">
-              <span className="text-slate-300 font-medium">Your Selected Verdict:</span>
-              {isVerdictAuthentic ? (
-                <span className="inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  <ShieldCheckIcon className="h-4 w-4" />
-                  AUTHENTIC / REAL NEWS
-                </span>
-              ) : isVerdictFake ? (
-                <span className="inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                  <ExclamationIcon className="h-4 w-4" />
-                  FAKE / MISINFORMATION
-                </span>
-              ) : (
-                <span className="font-bold text-white">{verdict}</span>
-              )}
-            </div>
-          )}
+        {/* Title */}
+        <h3 className="text-lg font-bold text-[#12131A] tracking-[-0.02em]">
+          {title || 'Confirm Action'}
+        </h3>
 
-          {/* Detailed Message / Description */}
-          {message && (
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {message}
+        {/* Headline Preview Box (if provided) */}
+        {headline && (
+          <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-3.5 rounded-lg space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E7180] block">
+              Claim Statement Under Review
+            </span>
+            <p className="text-xs text-[#12131A] line-clamp-3 leading-relaxed font-medium">
+              "{headline}"
             </p>
-          )}
+          </div>
+        )}
 
-          {/* Blockchain & Gas Notice (for confirmation mode) */}
+        {/* Verdict Highlight Pill (if evaluation action) */}
+        {verdict && (
+          <div className="flex items-center justify-between bg-[#12131A] text-[#FFFFFF] p-3.5 rounded-lg text-xs">
+            <span className="text-[#8E92A4]">Selected Verdict</span>
+            <span
+              className={`px-2.5 py-0.5 rounded font-bold ${
+                isVerdictAuthentic
+                  ? 'bg-[#D8F3DC] text-[#1B4332]'
+                  : isVerdictFake
+                  ? 'bg-[#232530] text-[#FFFFFF]'
+                  : 'text-[#FFFFFF]'
+              }`}
+            >
+              {isVerdictAuthentic ? 'Verify Authentic' : isVerdictFake ? 'Flag Misinformation' : verdict}
+            </span>
+          </div>
+        )}
+
+        {/* Detailed Message / Description */}
+        {message && (
+          <p className="text-xs text-[#6E7180] leading-relaxed">
+            {message}
+          </p>
+        )}
+
+        {/* Blockchain Notice */}
+        {type === 'confirm' && (
+          <div className="text-[11px] text-[#6E7180] bg-[#D1C9BC] px-3 py-2 rounded-lg">
+            Submitting this action executes a state change committed to Ethereum via MetaMask.
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 border-t border-[#C2B9AA]">
           {type === 'confirm' && (
-            <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-800/40 px-3 py-2 rounded-xl border border-slate-800">
-              <span className="text-sm">⛽</span>
-              <span>
-                Submitting this vote writes an immutable record to the Ethereum blockchain via MetaMask.
-              </span>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="pt-2 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
-            {type === 'confirm' && (
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isProcessing}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {cancelText}
-              </button>
-            )}
-
             <button
               type="button"
-              onClick={onConfirm || onClose}
+              onClick={onClose}
               disabled={isProcessing}
-              className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60 ${confirmBtnClass}`}
+              className="w-full sm:w-auto bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-40"
             >
-              {isProcessing ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
-                  <span>{processingText}</span>
-                </>
-              ) : (
-                confirmText
-              )}
+              {cancelText.replace(/^\[|\]$/g, '').trim()}
             </button>
-          </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onConfirm || onClose}
+            disabled={isProcessing}
+            className="w-full sm:w-auto bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-40"
+          >
+            {isProcessing ? processingText : confirmText.replace(/^\[|\]$/g, '').replace(/\/$/, '').trim()}
+          </button>
         </div>
       </div>
     </div>

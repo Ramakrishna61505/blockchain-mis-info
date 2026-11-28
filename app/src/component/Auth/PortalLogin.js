@@ -1,11 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  ShieldCheckIcon,
-  SearchIcon,
-  KeyIcon,
-  EyeIcon,
-  EyeOffIcon,
-} from '@heroicons/react/outline';
+import { Link } from 'react-router-dom';
 
 import getWeb3 from '../../getWeb3';
 import newsDetection from '../../contracts/newsDetection.json';
@@ -178,7 +172,7 @@ export default function PortalLogin({ onLoginSuccess }) {
     if (onLoginSuccess) {
       onLoginSuccess('admin');
     } else {
-      window.location.reload();
+      window.location.href = '/';
     }
   };
 
@@ -252,7 +246,7 @@ export default function PortalLogin({ onLoginSuccess }) {
       if (onLoginSuccess) {
         onLoginSuccess('evaluator');
       } else {
-        window.location.reload();
+        window.location.href = '/';
       }
     } catch (err) {
       console.error('Login status check failed:', err);
@@ -331,71 +325,73 @@ export default function PortalLogin({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white flex flex-col justify-center items-center px-4 py-12 animate-fade-in">
-      <div className="w-full max-w-5xl space-y-8">
-        {/* Top Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold uppercase tracking-wider">
-            <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse" />
-            Decentralized Misinformation Detection Protocol
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white font-sans">
-            FactVerify Authentication Gateway
-          </h1>
-          <p className="text-slate-400 text-sm max-w-xl mx-auto">
-            Choose your designated portal. Administrator governance and Evaluator consensus workflows are strictly isolated.
-          </p>
-        </div>
-
-        {/* Connected Wallet Bar */}
-        <div className="max-w-2xl mx-auto bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-slate-400">Connected Wallet:</span>
-            <span className="font-mono text-emerald-300 font-bold">
-              {account
-                ? `${account.substring(0, 10)}...${account.substring(account.length - 6)}`
-                : 'Connecting to MetaMask...'}
-            </span>
-          </div>
-          <button
-            onClick={handleSwitchAccountPrompt}
-            type="button"
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white px-3 py-1.5 rounded-xl border border-slate-700 transition-colors cursor-pointer font-medium"
+    <div className="min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono flex flex-col justify-center items-center px-4 py-10">
+      <div className="w-full max-w-4xl space-y-5">
+        <div className="flex items-center justify-between text-xs">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-[#5C5952] hover:text-[#12131A] font-medium transition-colors"
           >
-            Switch Account ⇄
-          </button>
+            <span>← Back to Overview</span>
+          </Link>
         </div>
+        {/* Top Summary Banner */}
+        <section className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-2.5 max-w-xl">
+            <span className="inline-block px-2.5 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold uppercase tracking-wider">
+              Ethereum Consensus • Ganache L1
+            </span>
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/logo.png"
+                alt="FactVerify Logo"
+                className="h-10 w-10 object-contain flex-shrink-0"
+              />
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] leading-tight">
+                FactVerify Authentication Gateway
+              </h1>
+            </div>
+            <p className="text-xs text-[#5C5952] leading-relaxed">
+              Institutional root administration and accredited evaluator voting are cryptographically segregated.
+            </p>
+          </div>
 
-        {/* Dual Portal Gateway Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
+          <div className="flex flex-col items-start md:items-end gap-2 flex-shrink-0">
+            <span className="text-[11px] text-[#5C5952]">Connected Wallet</span>
+            <button
+              onClick={handleSwitchAccountPrompt}
+              type="button"
+              className="bg-[#232530] hover:bg-[#2f3241] text-[#FFFFFF] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums"
+            >
+              {account
+                ? `${account.substring(0, 6)}...${account.substring(account.length - 4)} • Switch`
+                : 'Connect MetaMask'}
+            </button>
+          </div>
+        </section>
+
+        {/* Dual Portal Gateway Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Card 1: Administrator Portal */}
-          <div className="bg-slate-900/80 border border-emerald-500/30 hover:border-emerald-500/60 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative transition-all duration-200">
+          <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-6 rounded-xl flex flex-col justify-between space-y-5">
             <div className="space-y-5">
-              <div className="flex items-center justify-between">
-                <div className="h-11 w-11 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shadow">
-                  <ShieldCheckIcon className="h-6 w-6" />
-                </div>
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-800/60 uppercase tracking-wider">
-                  Admin
+              <div className="flex items-center justify-between border-b border-[#C2B9AA] pb-3 text-xs">
+                <span className="font-bold text-[#12131A]">Administrator Portal</span>
+                <span className="px-2 py-0.5 rounded bg-[#12131A] text-[#FFFFFF] text-[10px] font-bold uppercase">
+                  Root Auth
                 </span>
               </div>
 
-              <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">Administrator Portal</h2>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Manage evaluation rounds, publish news items, and authenticate evaluator accounts.
-                </p>
-              </div>
+              <p className="text-xs text-[#6E7180] leading-relaxed">
+                Manage verification rounds, publish evidence claims, and authenticate evaluator accounts.
+              </p>
 
               {/* Passcode Form */}
-              <form onSubmit={handleAdminLogin} className="space-y-4 pt-1">
+              <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-300">
-                      Master Passcode
-                    </label>
-                    <span className="text-[10px] text-slate-500">Default: admin123</span>
+                  <div className="flex items-center justify-between mb-1.5 text-xs">
+                    <label className="font-medium text-[#6E7180]">Master Passcode</label>
+                    <span className="text-[11px] text-[#6E7180]">Default: admin123</span>
                   </div>
                   <div className="relative">
                     <input
@@ -404,29 +400,20 @@ export default function PortalLogin({ onLoginSuccess }) {
                       onChange={(e) => setPasscode(e.target.value)}
                       placeholder="Enter admin passcode"
                       autoComplete="current-password"
-                      style={{
-                        color: '#ffffff',
-                        backgroundColor: '#020617',
-                        caretColor: '#10b981',
-                        fontSize: '14px',
-                        letterSpacing: showPassword ? 'normal' : '2px',
-                        fontWeight: '600',
-                        fontFamily: 'monospace, sans-serif',
-                      }}
-                      className="w-full bg-slate-950/90 border border-slate-800 focus:border-emerald-500 text-white rounded-xl px-3.5 py-2.5 focus:outline-none transition-colors pr-10 shadow-inner"
+                      className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2.5 text-xs outline-none transition-colors pr-14"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs p-1"
+                      className="absolute right-3 top-2.5 text-[#6E7180] hover:text-[#12131A] text-[11px] font-bold cursor-pointer"
                     >
-                      {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                      {showPassword ? 'Hide' : 'Show'}
                     </button>
                   </div>
                 </div>
 
                 {adminError && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  <div className="p-2.5 rounded-lg bg-[#D1C9BC] border border-[#12131A] text-xs text-[#12131A] font-medium">
                     {adminError}
                   </div>
                 )}
@@ -434,63 +421,37 @@ export default function PortalLogin({ onLoginSuccess }) {
                 <button
                   type="submit"
                   disabled={isLoggingInAdmin}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 cursor-pointer"
+                  className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                 >
-                  {isLoggingInAdmin ? (
-                    <>
-                      <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                      </svg>
-                      <span>Connecting Wallet...</span>
-                    </>
-                  ) : (
-                    <>
-                      <KeyIcon className="h-4 w-4" />
-                      <span>Authenticate as Administrator &rarr;</span>
-                    </>
-                  )}
+                  {isLoggingInAdmin ? 'Connecting Wallet...' : 'Authenticate as Administrator'}
                 </button>
               </form>
-            </div>
-
-            <div className="pt-6 border-t border-slate-800/60 text-[11px] text-slate-500 flex items-center justify-between">
-              <span>Smart Contract Governance</span>
-              <span className="text-emerald-400 font-mono">Ganache Core</span>
             </div>
           </div>
 
           {/* Card 2: Evaluator Portal */}
-          <div className="bg-slate-900/80 border border-sky-500/30 hover:border-sky-500/60 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative transition-all duration-200">
+          <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-6 rounded-xl flex flex-col justify-between space-y-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="h-11 w-11 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center justify-center shadow">
-                  <SearchIcon className="h-6 w-6" />
-                </div>
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-950/90 text-sky-300 border border-sky-800/60 uppercase tracking-wider">
-                  Evaluator
+              <div className="flex items-center justify-between border-b border-[#C2B9AA] pb-3 text-xs">
+                <span className="font-bold text-[#12131A]">Evaluator Workspace</span>
+                <span className="px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] text-[10px] font-bold uppercase">
+                  Consensus Node
                 </span>
               </div>
 
-              <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">Evaluator Portal</h2>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Participate in decentralized consensus and submit fact-checking verdicts.
-                </p>
-              </div>
-
-              {/* Minimal Segmented Tabs */}
-              <div className="flex p-1 bg-slate-950/90 rounded-xl border border-slate-800">
+              {/* Segmented Mode Selector */}
+              <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA] text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setEvaluatorMode('signin');
                     setEvalError('');
                   }}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${evaluatorMode === 'signin'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                    }`}
+                  className={`flex-1 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
+                    evaluatorMode === 'signin'
+                      ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                      : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                  }`}
                 >
                   Sign In
                 </button>
@@ -500,48 +461,42 @@ export default function PortalLogin({ onLoginSuccess }) {
                     setEvaluatorMode('register');
                     setEvalError('');
                   }}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${evaluatorMode === 'register'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                    }`}
+                  className={`flex-1 py-1.5 rounded-md font-semibold cursor-pointer transition-colors ${
+                    evaluatorMode === 'register'
+                      ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                      : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                  }`}
                 >
-                  Register
+                  Register Profile
                 </button>
               </div>
 
               {evalError && (
-                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                <div className="p-2.5 rounded-lg bg-[#D1C9BC] border border-[#12131A] text-xs text-[#12131A] font-medium">
                   {evalError}
                 </div>
               )}
 
               {/* TAB 1: Evaluator Sign-In */}
               {evaluatorMode === 'signin' ? (
-                <form onSubmit={handleEvaluatorLogin} className="space-y-3.5 pt-1">
+                <form onSubmit={handleEvaluatorLogin} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                      Username or Email
+                    <label className="block text-xs font-medium text-[#6E7180] mb-1.5">
+                      Username / Email
                     </label>
                     <input
                       type="text"
                       value={evalUsername}
                       onChange={(e) => setEvalUsername(e.target.value)}
                       placeholder="e.g. evaluator@factverify.org"
-                      style={{
-                        color: '#ffffff',
-                        backgroundColor: '#020617',
-                        fontSize: '13px',
-                      }}
-                      className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3.5 py-2.5 text-xs focus:outline-none transition-colors shadow-inner"
+                      className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2.5 text-xs outline-none transition-colors"
                     />
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-slate-300">
-                        Password
-                      </label>
-                      <span className="text-[10px] text-slate-500">Default: eval123</span>
+                    <div className="flex items-center justify-between mb-1.5 text-xs">
+                      <label className="font-medium text-[#6E7180]">Password</label>
+                      <span className="text-[11px] text-[#6E7180]">Default: eval123</span>
                     </div>
                     <div className="relative">
                       <input
@@ -550,23 +505,14 @@ export default function PortalLogin({ onLoginSuccess }) {
                         onChange={(e) => setEvalPassword(e.target.value)}
                         placeholder="Enter password"
                         autoComplete="current-password"
-                        style={{
-                          color: '#ffffff',
-                          backgroundColor: '#020617',
-                          caretColor: '#38bdf8',
-                          fontSize: '14px',
-                          letterSpacing: showEvalPassword ? 'normal' : '2px',
-                          fontWeight: '600',
-                          fontFamily: 'monospace, sans-serif',
-                        }}
-                        className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3.5 py-2.5 focus:outline-none transition-colors pr-10 shadow-inner"
+                        className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2.5 text-xs outline-none transition-colors pr-14"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEvalPassword(!showEvalPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs p-1"
+                        className="absolute right-3 top-2.5 text-[#6E7180] hover:text-[#12131A] text-[11px] font-bold cursor-pointer"
                       >
-                        {showEvalPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                        {showEvalPassword ? 'Hide' : 'Show'}
                       </button>
                     </div>
                   </div>
@@ -574,32 +520,17 @@ export default function PortalLogin({ onLoginSuccess }) {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-sky-950/40 cursor-pointer pt-2"
+                    className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                   >
-                    <SearchIcon className="h-4 w-4" />
-                    <span>Enter Evaluator Workspace &rarr;</span>
+                    Enter Evaluator Workspace
                   </button>
-
-                  <p className="text-center text-[11px] text-slate-500 pt-1">
-                    Don't have an approved account?{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEvaluatorMode('register');
-                        setEvalError('');
-                      }}
-                      className="text-sky-400 hover:underline font-medium"
-                    >
-                      Register here
-                    </button>
-                  </p>
                 </form>
               ) : (
-                /* TAB 2: Clean Evaluator Registration Form */
-                <form onSubmit={handleRegisterEvaluator} className="space-y-3 pt-1">
+                /* TAB 2: Evaluator Registration Form */
+                <form onSubmit={handleRegisterEvaluator} className="space-y-3">
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-300 mb-1">
+                      <label className="block text-[11px] font-medium text-[#6E7180] mb-1">
                         Full Name *
                       </label>
                       <input
@@ -608,14 +539,13 @@ export default function PortalLogin({ onLoginSuccess }) {
                         onChange={(e) => setRegName(e.target.value)}
                         placeholder="e.g. Sarah Jenkins"
                         required
-                        style={{ color: '#ffffff', backgroundColor: '#020617', fontSize: '12px' }}
-                        className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3 py-2 text-xs focus:outline-none shadow-inner"
+                        className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2 text-xs outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-300 mb-1">
-                        Profession / Role *
+                      <label className="block text-[11px] font-medium text-[#6E7180] mb-1">
+                        Role / Title *
                       </label>
                       <input
                         type="text"
@@ -623,16 +553,15 @@ export default function PortalLogin({ onLoginSuccess }) {
                         onChange={(e) => setRegProfession(e.target.value)}
                         placeholder="e.g. Senior Fact-Checker"
                         required
-                        style={{ color: '#ffffff', backgroundColor: '#020617', fontSize: '12px' }}
-                        className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3 py-2 text-xs focus:outline-none shadow-inner"
+                        className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2 text-xs outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-300 mb-1">
-                        Press or National ID *
+                      <label className="block text-[11px] font-medium text-[#6E7180] mb-1">
+                        Credential ID *
                       </label>
                       <input
                         type="text"
@@ -640,14 +569,13 @@ export default function PortalLogin({ onLoginSuccess }) {
                         onChange={(e) => setRegIdn(e.target.value)}
                         placeholder="e.g. PRS-99201"
                         required
-                        style={{ color: '#ffffff', backgroundColor: '#020617', fontSize: '12px' }}
-                        className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3 py-2 text-xs focus:outline-none shadow-inner"
+                        className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2 text-xs outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-300 mb-1">
-                        Account Password *
+                      <label className="block text-[11px] font-medium text-[#6E7180] mb-1">
+                        Password *
                       </label>
                       <div className="relative">
                         <input
@@ -657,22 +585,14 @@ export default function PortalLogin({ onLoginSuccess }) {
                           placeholder="Password"
                           required
                           autoComplete="new-password"
-                          style={{
-                            color: '#ffffff',
-                            backgroundColor: '#020617',
-                            caretColor: '#38bdf8',
-                            fontSize: '12px',
-                            letterSpacing: showRegPassword ? 'normal' : '2px',
-                            fontFamily: 'monospace, sans-serif',
-                          }}
-                          className="w-full bg-slate-950/90 border border-slate-800 focus:border-sky-500 text-white rounded-xl px-3 py-2 focus:outline-none pr-8 text-xs shadow-inner"
+                          className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] rounded-lg px-3 py-2 text-xs outline-none pr-10"
                         />
                         <button
                           type="button"
                           onClick={() => setShowRegPassword(!showRegPassword)}
-                          className="absolute right-2 top-2 text-slate-400 hover:text-white text-xs"
+                          className="absolute right-2 top-2 text-[#6E7180] hover:text-[#12131A] text-[10px] font-bold cursor-pointer"
                         >
-                          {showRegPassword ? <EyeOffIcon className="h-3.5 w-3.5" /> : <EyeIcon className="h-3.5 w-3.5" />}
+                          {showRegPassword ? 'Hide' : 'Show'}
                         </button>
                       </div>
                     </div>
@@ -681,38 +601,20 @@ export default function PortalLogin({ onLoginSuccess }) {
                   <button
                     type="submit"
                     disabled={isSubmittingReg || isLoading}
-                    className="w-full bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-sky-950/40 cursor-pointer mt-1"
+                    className="w-full bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer mt-1"
                   >
-                    {isSubmittingReg ? (
-                      <>
-                        <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                        </svg>
-                        <span>Submitting to Blockchain...</span>
-                      </>
-                    ) : (
-                      <span>Submit Registration Request &rarr;</span>
-                    )}
+                    {isSubmittingReg ? 'Submitting to Blockchain...' : 'Submit Accreditation Request'}
                   </button>
-
-                  <p className="text-center text-[10px] text-slate-500 leading-tight">
-                    Registrations are recorded on-chain and reviewed by the Admin before access is unlocked.
-                  </p>
                 </form>
               )}
-            </div>
-
-            <div className="pt-6 border-t border-slate-800/60 text-[11px] text-slate-500 flex items-center justify-between">
-              <span>Decentralized Consensus</span>
-              <span className="text-sky-400 font-mono">Consensus Node</span>
             </div>
           </div>
         </div>
 
         {/* Footer info */}
-        <div className="text-center text-xs text-slate-500 pt-4">
-          FactVerify Consensus Core • Dual-layer Blockchain + AI Framework
+        <div className="border-t border-[#C2B9AA] pt-4 text-[11px] text-[#6E7180] flex items-center justify-between">
+          <span>FactVerify Consensus Core</span>
+          <span>Dual-Layer Blockchain + Transformer NLP</span>
         </div>
       </div>
 

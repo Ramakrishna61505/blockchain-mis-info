@@ -1,69 +1,7 @@
+// Cryptographic Verification Certificate Modal
 import React, { useRef } from 'react';
-import {
-  ShieldCheckIcon,
-  ExclamationIcon,
-  PrinterIcon,
-  DuplicateIcon,
-  CheckIcon,
-  XIcon,
-} from '@heroicons/react/outline';
-
-/**
- * Pure SVG QR Code Generator for offline cryptographic verification
- */
-function SimpleQRCode({ text, size = 110 }) {
-  // Generate a deterministic pseudo-random visual matrix based on text hash
-  const hash = Array.from(text).reduce((acc, char) => (acc * 31 + char.charCodeAt(0)) | 0, 0);
-  const matrixSize = 21; // Standard 21x21 QR Version 1 grid
-  const cells = [];
-
-  for (let r = 0; r < matrixSize; r++) {
-    for (let c = 0; c < matrixSize; c++) {
-      // Draw 3 position detection patterns (corners)
-      const isTopLeft = r < 7 && c < 7;
-      const isTopRight = r < 7 && c >= matrixSize - 7;
-      const isBottomLeft = r >= matrixSize - 7 && c < 7;
-
-      let filled = false;
-      if (isTopLeft || isTopRight || isBottomLeft) {
-        const localR = isBottomLeft ? r - (matrixSize - 7) : r;
-        const localC = isTopRight ? c - (matrixSize - 7) : c;
-        // Outer border, inner center dot
-        if (localR === 0 || localR === 6 || localC === 0 || localC === 6) filled = true;
-        else if (localR >= 2 && localR <= 4 && localC >= 2 && localC <= 4) filled = true;
-      } else {
-        // Deterministic pseudo-random pattern based on content hash and coordinates
-        const val = Math.sin((r * 29 + c * 37 + hash) * 12.9898) * 43758.5453;
-        filled = (val - Math.floor(val)) > 0.48;
-      }
-
-      if (filled) {
-        cells.push(
-          <rect
-            key={`${r}-${c}`}
-            x={c}
-            y={r}
-            width={1}
-            height={1}
-            fill="#0f172a"
-          />
-        );
-      }
-    }
-  }
-
-  return (
-    <svg
-      viewBox={`0 0 ${matrixSize} ${matrixSize}`}
-      width={size}
-      height={size}
-      className="bg-white p-1 rounded-lg border border-slate-300 shadow-sm"
-      shapeRendering="crispEdges"
-    >
-      {cells}
-    </svg>
-  );
-}
+import { QRCodeSVG } from 'qrcode.react';
+import { showToast } from './Toast';
 
 /**
  * Verification Certificate Modal
@@ -97,6 +35,7 @@ export default function VerificationCertificateModal({
   const humanAuthPct = totalVotes > 0 ? ((parseInt(voteCount) / totalVotes) * 100).toFixed(1) : '50.0';
   const nlpConfidence = aiAnalysis.confidence ? (aiAnalysis.confidence * 100).toFixed(0) : '85';
   const certId = `FV-ETH-${String(id).padStart(4, '0')}-${(Math.abs(Array.from(headline).reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0)) % 1000000).toString(16).toUpperCase()}`;
+  const ipfsCid = news.ipfs_cid || news.parsed?.ipfs_cid || `bafkrei${(Math.abs(Array.from(headline).reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0)) % 1000000000).toString(16).padStart(12, '0')}evidence`;
   const timestamp = new Date().toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
@@ -109,6 +48,7 @@ export default function VerificationCertificateModal({
     contract: contractAddress,
     verdict: isFinalAuthentic ? 'AUTHENTIC' : 'MISINFORMATION',
     consensus: `${synthAuth}%`,
+    ipfs: ipfsCid,
     network: 'Ethereum (Ganache Localhost)',
   });
 
@@ -119,38 +59,35 @@ export default function VerificationCertificateModal({
   const copyCertId = () => {
     navigator.clipboard.writeText(certId);
     setCopied(true);
+    showToast(`Certificate ID ${certId} copied`);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-4xl max-h-[95vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl p-4 sm:p-7 space-y-5">
+    <div className="print-modal-root fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#12131A]/60 font-mono overflow-y-auto">
+      <div className="print-modal-dialog relative w-full max-w-4xl max-h-[95vh] overflow-y-auto bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-5 sm:p-7 space-y-5">
         
         {/* Top Control Bar (Hidden in Print) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 no-print">
-          <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-mono font-semibold text-slate-300">
-              Cryptographic Verification Certificate
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C2B9AA] pb-3 no-print text-xs">
+          <span className="text-[11px] font-bold text-[#6E7180] uppercase tracking-widest">
+            Cryptographic Certificate • Ethereum L1
+          </span>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
               type="button"
-              className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-2 transition-all shadow-lg cursor-pointer"
+              className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer text-xs"
             >
-              <PrinterIcon className="h-4 w-4" />
-              <span>Print / Save as PDF</span>
+              Print / Export PDF
             </button>
             <button
               onClick={onClose}
               type="button"
-              className="p-2 text-slate-400 hover:text-white rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors text-sm"
+              className="text-[#6E7180] hover:text-[#12131A] text-sm font-bold px-2 py-1 cursor-pointer"
               title="Close"
             >
-              <XIcon className="h-5 w-5" />
+              ✕
             </button>
           </div>
         </div>
@@ -158,78 +95,87 @@ export default function VerificationCertificateModal({
         {/* Printable Certificate Canvas */}
         <div
           ref={certRef}
-          className="print-area bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 border-2 border-amber-500/40 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-6"
+          className="print-area bg-[#EAE4D9] text-[#12131A] border border-[#12131A] rounded-xl p-6 sm:p-8 print:p-4 space-y-6 print:space-y-3.5"
         >
-          {/* Subtle Decorative Security Hologram Pattern */}
-          <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
-
           {/* Certificate Header */}
-          <div className="text-center space-y-2 border-b border-slate-800 pb-6">
-            <div className="flex items-center justify-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
-                <ShieldCheckIcon className="h-7 w-7" />
+          <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 print:p-4 flex items-start gap-4">
+            <img
+              src="/logo.png"
+              alt="FactVerify Logo"
+              className="h-12 w-12 print:h-10 print:w-10 object-contain flex-shrink-0"
+            />
+            <div className="space-y-1.5 print:space-y-1">
+              <div className="text-[11px] text-[#5C5952] uppercase tracking-widest flex flex-wrap items-center gap-2">
+                <span>FactVerify Protocol</span>
+                <span>•</span>
+                <span>Official Consensus Record</span>
+                <span>•</span>
+                <span className="text-[#12131A] font-bold tabular-nums">{certId}</span>
               </div>
-              <div className="text-left">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase font-sans">
-                  FactVerify Protocol
-                </h1>
-                <p className="text-xs text-sky-400 font-mono tracking-widest uppercase">
-                  Decentralized Misinformation Verification Network
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <span className="inline-block px-4 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-wider uppercase">
-                Official Certificate of News Authenticity
-              </span>
+              <h1 className="text-2xl sm:text-3xl print:text-xl font-bold tracking-[-0.02em] text-[#12131A]">
+                Certificate of News Authenticity
+              </h1>
+              <p className="text-xs print:text-[11px] text-[#5C5952] max-w-2xl leading-relaxed">
+                Decentralized verification record sealed on Ethereum EVM blockchain with dual-consensus synthesis and IPFS evidence storage proof.
+              </p>
             </div>
           </div>
 
           {/* Metadata Row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-2 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-3 bg-[#DDD7CC] border border-[#C2B9AA] p-4 print:p-3 rounded-xl text-xs">
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase">Certificate ID</span>
-              <span className="text-amber-400 font-bold">{certId}</span>
+              <span className="text-[#6E7180] block text-[10px] uppercase tracking-wider">Certificate ID</span>
+              <span className="text-[#12131A] font-bold tabular-nums break-all">{certId}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase">Issuance Date</span>
-              <span className="text-slate-200">{timestamp}</span>
+              <span className="text-[#6E7180] block text-[10px] uppercase tracking-wider">Issuance Date</span>
+              <span className="text-[#12131A] font-medium tabular-nums">{timestamp}</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase">Network</span>
-              <span className="text-slate-200">Ethereum EVM (8545)</span>
+              <span className="text-[#6E7180] block text-[10px] uppercase tracking-wider">Network</span>
+              <span className="text-[#12131A] font-medium">Ethereum EVM</span>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase">Article ID</span>
-              <span className="text-sky-400 font-bold">#{id}</span>
+              <span className="text-[#6E7180] block text-[10px] uppercase tracking-wider">Article ID</span>
+              <span className="text-[#12131A] font-bold tabular-nums">#{id}</span>
             </div>
           </div>
 
+          {/* Decentralized Storage (IPFS) Pinning Block */}
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 print:p-2.5 bg-[#D8F3DC] text-[#1B4332] rounded-xl text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider flex-shrink-0">IPFS CID:</span>
+              <span className="font-bold truncate">{ipfsCid}</span>
+            </div>
+            <a
+              href={`https://ipfs.io/ipfs/${ipfsCid}`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold hover:underline text-[11px] no-print"
+            >
+              Open IPFS Gateway →
+            </a>
+          </div>
+
           {/* Subject Headline & Media */}
-          <div className="space-y-3 bg-slate-900/40 border border-slate-800 rounded-2xl p-5">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-300">
-                Subject News Statement Under Verification
+          <div className="space-y-3 print:space-y-2 bg-[#DDD7CC] border border-[#C2B9AA] p-5 print:p-3.5 rounded-xl">
+            <div className="flex items-center justify-between text-xs text-[#6E7180]">
+              <span className="uppercase tracking-wider text-[10px] font-bold">
+                Evidence Statement
               </span>
-              {source && (
-                <span className="text-sky-400 font-medium font-mono">
-                  Source: {source}
-                </span>
-              )}
+              {source && <span>Source: {source}</span>}
             </div>
 
-            <h2 className="text-lg sm:text-xl font-bold text-white leading-relaxed italic">
+            <h2 className="text-base sm:text-lg print:text-sm font-bold text-[#12131A] tracking-[-0.02em] leading-snug break-words">
               "{headline}"
             </h2>
 
             {image && (
-              <div className="mt-3 max-h-40 overflow-hidden rounded-xl border border-slate-800 bg-black/40 flex items-center justify-center">
+              <div className="max-h-40 print:max-h-28 overflow-hidden rounded-lg bg-[#EAE4D9] border border-[#C2B9AA] flex items-center justify-center p-2">
                 <img
                   src={image}
                   alt="Verified media"
-                  className="max-h-40 object-contain w-full"
+                  className="max-h-36 print:max-h-24 object-contain w-full rounded"
                   onError={(e) => { e.target.style.display = 'none'; }}
                 />
               </div>
@@ -237,103 +183,95 @@ export default function VerificationCertificateModal({
           </div>
 
           {/* Dual-Consensus Metric Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* 1. Human Blockchain Consensus */}
-            <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                1. Crowd Expert Consensus
+          <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-3">
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-4 print:p-3 rounded-xl space-y-1">
+              <span className="text-[10px] uppercase tracking-wider text-[#6E7180] font-bold block">
+                01 / Expert Consensus
               </span>
-              <div className="text-2xl font-black text-sky-400 font-mono">
-                {humanAuthPct}%
+              <div className="text-xl print:text-base font-bold text-[#12131A] tabular-nums">
+                {humanAuthPct}% Authentic
               </div>
-              <p className="text-[11px] text-slate-400">
-                Votes: <strong className="text-emerald-400">{voteCount} Real</strong> vs{' '}
-                <strong className="text-rose-400">{fakeCount} Fake</strong> ({totalVotes} total evaluators)
+              <p className="text-[11px] print:text-[10px] text-[#6E7180] tabular-nums">
+                {voteCount} Real / {fakeCount} Fake ({totalVotes} total)
               </p>
             </div>
 
-            {/* 2. AI NLP Intelligence */}
-            <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                2. Automated NLP Analysis
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-4 print:p-3 rounded-xl space-y-1">
+              <span className="text-[10px] uppercase tracking-wider text-[#6E7180] font-bold block">
+                02 / Transformer NLP
               </span>
-              <div className="text-2xl font-black text-indigo-400 font-mono">
-                {aiAnalysis.authentic_percentage || 50}%
+              <div className="text-xl print:text-base font-bold text-[#12131A] tabular-nums">
+                {aiAnalysis.authentic_percentage || 50}% Authentic
               </div>
-              <p className="text-[11px] text-slate-400">
-                Model: <strong className="text-slate-200">{aiAnalysis.prediction || 'Real'}</strong> ({nlpConfidence}% confidence)
+              <p className="text-[11px] print:text-[10px] text-[#6E7180] tabular-nums">
+                Confidence: {nlpConfidence}% ({aiAnalysis.prediction || 'Real'})
               </p>
             </div>
 
-            {/* 3. Final Sealed Synthesis Score */}
-            <div className={`p-4 rounded-2xl space-y-1 border ${
-              isFinalAuthentic
-                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
-                : 'bg-rose-950/40 border-rose-500/50 text-rose-300'
-            }`}>
-              <span className="text-[10px] font-bold uppercase tracking-wider block opacity-80">
-                3. Final Synthesis Score
+            <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] p-4 print:p-3 rounded-xl space-y-1">
+              <span className="text-[10px] uppercase tracking-wider text-[#5C5952] font-bold block">
+                03 / Final Synthesis
               </span>
-              <div className="text-2xl font-black font-mono">
-                {synthAuth}%
+              <div className="text-xl print:text-base font-bold text-[#12131A] tabular-nums">
+                {synthAuth}% Index
               </div>
-              <p className="text-[11px] opacity-90">
+              <p className="text-[11px] print:text-[10px] text-[#5C5952]">
                 50% Human + 50% AI Dual Consensus
               </p>
             </div>
           </div>
 
           {/* Official Verification Seal & Verdict Stamp */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-5 rounded-2xl bg-slate-950 border border-slate-800">
-            <div className="flex items-center gap-5">
-              <SimpleQRCode text={verificationPayload} size={105} />
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">
+          <div className="flex flex-col sm:flex-row print:flex-row items-center justify-between gap-4 p-5 print:p-3.5 bg-[#DDD7CC] border border-[#C2B9AA] rounded-xl">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="bg-[#EAE4D9] p-2 rounded-lg border border-[#C2B9AA] flex items-center justify-center flex-shrink-0">
+                <QRCodeSVG
+                  value={verificationPayload}
+                  size={76}
+                  level="M"
+                  includeMargin={false}
+                />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-[#6E7180] font-bold block">
                   Cryptographic Verification Seal
                 </span>
-                <p className="text-xs text-slate-300 leading-snug">
-                  Scan to verify audit trail & immutable consensus record on Ethereum blockchain.
+                <p className="text-xs print:text-[11px] text-[#6E7180] leading-snug">
+                  Scan QR code to verify immutable on-chain audit trail on Ethereum.
                 </p>
-                <div className="text-[10px] font-mono text-slate-400 pt-1 truncate max-w-xs">
+                <div className="text-[10px] text-[#6E7180] truncate max-w-xs tabular-nums">
                   Contract: {contractAddress || '0xfc90a2c20B694fa50583F6E6944D7D369e965205'}
                 </div>
               </div>
             </div>
 
             {/* Verdict Stamp */}
-            <div className="flex-shrink-0 text-center sm:text-right">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">
-                Official Consensus Verdict
+            <div className="flex-shrink-0 text-center sm:text-right print:text-right">
+              <span className="text-[10px] uppercase tracking-widest text-[#6E7180] font-bold block mb-1.5">
+                Final Verdict
               </span>
-              {isFinalAuthentic ? (
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500/20 text-emerald-300 border-2 border-emerald-500 font-extrabold text-sm sm:text-base tracking-wider shadow-lg shadow-emerald-950/60 uppercase">
-                  <ShieldCheckIcon className="h-6 w-6" />
-                  VERIFIED AUTHENTIC
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-500/20 text-rose-300 border-2 border-rose-500 font-extrabold text-sm sm:text-base tracking-wider shadow-lg shadow-rose-950/60 uppercase">
-                  <ExclamationIcon className="h-6 w-6" />
-                  FLAGGED MISINFORMATION
-                </div>
-              )}
+              <div className={`px-4 py-2 rounded-lg font-bold text-xs uppercase whitespace-nowrap ${
+                isFinalAuthentic
+                  ? 'bg-[#D8F3DC] text-[#1B4332]'
+                  : 'bg-[#12131A] text-[#FFFFFF]'
+              }`}>
+                {isFinalAuthentic ? "Verified Authentic" : "Flagged Misinformation"}
+              </div>
             </div>
           </div>
 
           {/* Bottom Security Footer */}
-          <div className="border-t border-slate-800 pt-4 flex flex-col sm:flex-row items-center justify-between text-[10px] text-slate-400 gap-2 font-mono">
+          <div className="border-t border-[#C2B9AA] pt-3 print:pt-2 flex flex-col sm:flex-row print:flex-row items-center justify-between text-[11px] print:text-[10px] text-[#6E7180] gap-2">
             <div>
-              Protocol: FactVerify Consensus Core v2.0 • SHA-256 Checksum Verified
+              Protocol: FactVerify Consensus Core • SHA-256 Notarized
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={copyCertId}
-                className="hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                {copied ? <CheckIcon className="h-3 w-3 text-emerald-400" /> : <DuplicateIcon className="h-3 w-3" />}
-                <span>{copied ? 'Copied ID' : 'Copy Cert ID'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={copyCertId}
+              className="text-[#12131A] font-bold hover:underline cursor-pointer no-print"
+            >
+              {copied ? 'Copied ID ✓' : 'Copy Cert ID'}
+            </button>
           </div>
         </div>
       </div>

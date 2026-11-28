@@ -86,30 +86,35 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
   const fakePct = totalVotes > 0 ? ((parseInt(fakeCount) / totalVotes) * 100).toFixed(1) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-sm animate-fade-in">
-      <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-800 pb-3 gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#12131A]/60 font-mono">
+      <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl max-w-4xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
+        {/* Header Metadata Bar */}
+        <div className="flex items-start justify-between border-b border-[#C2B9AA] pb-3 gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <div className="text-[11px] text-[#6E7180] uppercase tracking-widest flex items-center gap-2 mb-1">
+              <span>Evidence Record</span>
               {id !== undefined && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
-                  News ID #{id}
-                </span>
+                <>
+                  <span>•</span>
+                  <span className="text-[#12131A] font-bold tabular-nums">
+                    CLAIM #{String(id).padStart(4, '0')}
+                  </span>
+                </>
               )}
               {source && (
-                <span className="text-[11px] font-semibold text-slate-400">
-                  Origin: <strong className="text-slate-200">{source}</strong>
-                </span>
+                <>
+                  <span>•</span>
+                  <span>{source}</span>
+                </>
               )}
             </div>
-            <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">
+            <h2 className="text-lg md:text-xl font-bold text-[#12131A] tracking-[-0.02em] leading-snug">
               {headline}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white text-xl font-bold p-1.5 rounded-xl hover:bg-slate-800 transition-colors flex-shrink-0"
+            className="text-[#6E7180] hover:text-[#12131A] text-sm font-bold p-1 cursor-pointer"
           >
             ✕
           </button>
@@ -117,11 +122,11 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* Media / Image */}
         {image && (
-          <div className="rounded-2xl overflow-hidden border border-slate-800 bg-black/50 max-h-80 flex items-center justify-center">
+          <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-2 rounded-lg max-h-80 flex items-center justify-center">
             <img
               src={image}
               alt="News media"
-              className="max-h-80 object-contain w-full"
+              className="max-h-76 object-contain w-full rounded"
               onError={(e) => {
                 e.target.style.display = "none";
               }}
@@ -131,183 +136,147 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* Source Link if from Web URL */}
         {url && (
-          <div className="flex flex-wrap items-center justify-between p-3 rounded-xl bg-slate-800/60 border border-slate-700 text-xs gap-2">
-            <span className="text-slate-400 truncate max-w-md">Source URL: {url}</span>
+          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#DDD7CC] border border-[#C2B9AA] text-xs gap-2">
+            <span className="text-[#6E7180] truncate max-w-md">URL: {url}</span>
             <a
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors inline-flex items-center gap-1 shadow-sm"
+              className="text-[#12131A] font-bold hover:underline"
             >
-              Open Original Link ↗
+              Open Source URL →
             </a>
           </div>
         )}
 
-        {/* 1. DOCUMENT CONTENT (Shown as it was posted, continuous text, NOT in boxes) */}
+        {/* IPFS Decentralized Storage Proof */}
+        {news.ipfs_cid && (
+          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#D8F3DC] text-[#1B4332] text-xs gap-2">
+            <span className="font-medium">
+              IPFS CID: <strong className="font-bold">{news.ipfs_cid}</strong>
+            </span>
+            <a
+              href={`https://ipfs.io/ipfs/${news.ipfs_cid}`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-bold hover:underline"
+            >
+              IPFS Gateway →
+            </a>
+          </div>
+        )}
+
+        {/* 1. DOCUMENT CONTENT */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-            Article / Document Content:
+          <label className="text-xs font-bold uppercase tracking-wider text-[#6E7180] block">
+            Article / Evidence Full Text
           </label>
-          <div className="bg-slate-950/70 border border-slate-800 rounded-2xl p-5 text-slate-200 text-sm leading-relaxed max-h-72 overflow-y-auto whitespace-pre-wrap font-sans shadow-inner selection:bg-sky-500 selection:text-white">
+          <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-lg text-[#12131A] text-xs leading-relaxed max-h-64 overflow-y-auto whitespace-pre-wrap">
             {body || headline}
           </div>
         </div>
 
-        {/* 2. DEDICATED SEPARATE SECTION: EXPLAINABLE AI (XAI) DIAGNOSTICS */}
-        <div className="bg-slate-950/80 border border-indigo-900/50 rounded-2xl p-5 space-y-4 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="h-3 w-3 rounded-full bg-indigo-400 animate-pulse" />
-              <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <span>🧠 Explainable AI (XAI) Linguistic Diagnostics</span>
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  Transparent breakdown of model linguistic heuristics, sentiment intensity, and source verifiability.
-                </p>
+        {/* 2. EXPLAINABLE AI (XAI) DIAGNOSTICS (Obsidian Panel) */}
+        <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] p-5 rounded-xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C2B9AA] pb-3 text-xs">
+            <div>
+              <div className="text-[10px] text-[#5C5952] uppercase tracking-widest">
+                AI Diagnostics • Explainable Heuristics
               </div>
+              <h3 className="text-sm font-bold text-[#12131A] mt-0.5">
+                Linguistic Heuristics & Sentiment Diagnostics
+              </h3>
             </div>
             <button
               onClick={() => setShowXaiDetails(!showXaiDetails)}
               type="button"
-              className="text-xs px-3 py-1.5 rounded-lg font-medium bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 transition-colors cursor-pointer"
+              className="bg-[#232530] hover:bg-[#2f3241] text-[#FFFFFF] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
             >
-              {showXaiDetails ? "Hide XAI Findings ▲" : "Show XAI Findings ▼"}
+              {showXaiDetails ? "Hide XAI" : "Show XAI"}
             </button>
           </div>
 
           {/* XAI Quantitative Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block mb-1">Objectivity Score</span>
-              <div className="text-lg font-black text-white flex items-center gap-1.5">
-                <span
-                  className={
-                    xaiFindings.objectivityScore >= 70
-                      ? "text-emerald-400"
-                      : xaiFindings.objectivityScore >= 45
-                      ? "text-amber-400"
-                      : "text-rose-400"
-                  }
-                >
-                  {xaiFindings.objectivityScore}%
-                </span>
-                <span className="text-[10px] font-normal text-slate-400">
-                  {xaiFindings.objectivityScore >= 70
-                    ? "(Objective & Balanced)"
-                    : xaiFindings.objectivityScore >= 45
-                    ? "(Moderate Subjectivity)"
-                    : "(Highly Sensational)"}
-                </span>
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
+              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Objectivity</span>
+              <div className="text-lg font-bold text-[#12131A] tabular-nums">
+                {xaiFindings.objectivityScore}%
               </div>
             </div>
 
-            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block mb-1">Sensationalism Markers</span>
-              <div className="text-lg font-black text-rose-400 flex items-center gap-1.5">
-                <span>{xaiFindings.sensationalCount}</span>
-                <span className="text-[10px] font-normal text-slate-400">
-                  flagged phrases ({xaiFindings.sensationalRatio || 0}%)
-                </span>
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
+              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Sensationalism</span>
+              <div className="text-lg font-bold text-[#12131A] tabular-nums">
+                {xaiFindings.sensationalCount} phrases
               </div>
             </div>
 
-            <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
-              <span className="text-slate-400 block mb-1">Institutional Sourcing</span>
-              <div className="text-lg font-black text-emerald-400 flex items-center gap-1.5">
-                <span>{xaiFindings.institutionalCount}</span>
-                <span className="text-[10px] font-normal text-slate-400">
-                  verified citations ({xaiFindings.attributionRatio || 0}%)
-                </span>
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
+              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Attributions</span>
+              <div className="text-lg font-bold text-[#D8F3DC] tabular-nums">
+                {xaiFindings.institutionalCount} verified
               </div>
             </div>
           </div>
 
-          {/* XAI Flagged Sentences List (Only shows flagged sentences, cleanly highlighted) */}
+          {/* XAI Flagged Sentences List */}
           {showXaiDetails && (
-            <div className="space-y-2 pt-2 border-t border-slate-800/80">
-              <span className="text-xs font-semibold text-slate-300 block mb-1">
-                Linguistic Findings & Detected Semantic Flags:
+            <div className="space-y-2 pt-2 border-t border-[#C2B9AA]">
+              <span className="text-[10px] uppercase tracking-widest text-[#5C5952] block mb-1">
+                Detected Semantic Indicators
               </span>
               {xaiFindings.flaggedSentences.length > 0 ? (
                 <div className="space-y-2 max-h-56 overflow-y-auto">
-                  {xaiFindings.flaggedSentences.map((item) => {
-                    let badgeClass = "bg-slate-800 text-slate-300 border-slate-700";
-                    let borderClass = "border-slate-800";
-
-                    if (item.tone === "sensational") {
-                      badgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
-                      borderClass = "border-l-4 border-rose-500 bg-rose-950/20";
-                    } else if (item.tone === "speculative") {
-                      badgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-                      borderClass = "border-l-4 border-amber-500 bg-amber-950/20";
-                    } else if (item.tone === "institutional") {
-                      badgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-                      borderClass = "border-l-4 border-emerald-500 bg-emerald-950/20";
-                    }
-
-                    return (
-                      <div
-                        key={item.id}
-                        className={`p-3 rounded-xl border text-xs text-slate-200 transition-all ${borderClass}`}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-[10px] font-mono text-slate-400">
-                            Sentence #{item.id}
-                          </span>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badgeClass}`}>
-                            {item.tag}
-                          </span>
-                        </div>
-                        <p className="leading-relaxed text-slate-300">"{item.text}"</p>
+                  {xaiFindings.flaggedSentences.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-lg bg-[#232530] text-xs text-[#FFFFFF] space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px]">
+                        <span className="text-[#5C5952] tabular-nums">
+                          Sentence #{item.id}
+                        </span>
+                        <span className={item.tone === "institutional" ? "px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] font-bold" : "text-[#FFFFFF] font-bold"}>
+                          {item.tag}
+                        </span>
                       </div>
-                    );
-                  })}
+                      <p className="leading-relaxed text-[#FFFFFF]">"{item.text}"</p>
+                    </div>
+                  ))}
                 </div>
               ) : (
-                <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <span>No sensationalist keywords or speculative markers detected in this document. Text maintains objective phrasing.</span>
+                <div className="p-3 bg-[#EAE4D9] border border-[#C2B9AA] rounded-lg text-xs text-[#5C5952]">
+                  No sensational or speculative linguistic patterns detected.
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* 3. CONSENSUS & AI MODEL OUTCOME STATS */}
+        {/* 3. CONSENSUS & AI STATS */}
         {(totalVotes > 0 || aiAnalysis) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#C2B9AA] text-xs">
             {totalVotes > 0 && (
-              <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60">
-                <div className="font-semibold text-sky-400 mb-1">Blockchain Human Consensus</div>
-                <div className="text-slate-300">
+              <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-3.5 rounded-lg space-y-1">
+                <div className="text-[#6E7180] uppercase tracking-wider text-[10px] font-bold">Blockchain Consensus</div>
+                <div className="text-[#12131A] tabular-nums">
                   Authentic: <strong>{authPct}%</strong> ({voteCount} votes)
                 </div>
-                <div className="text-slate-300">
-                  Fake: <strong>{fakePct}%</strong> ({fakeCount} votes)
+                <div className="text-[#12131A] tabular-nums">
+                  Misinfo: <strong>{fakePct}%</strong> ({fakeCount} votes)
                 </div>
               </div>
             )}
 
             {aiAnalysis && (
-              <div className="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60">
-                <div className="font-semibold text-indigo-400 mb-1">AI Classification (NLP)</div>
-                <div className="text-slate-300">
-                  Prediction:{" "}
-                  <strong
-                    className={
-                      aiAnalysis.prediction === "Authentic"
-                        ? "text-emerald-400"
-                        : "text-rose-400"
-                    }
-                  >
-                    {aiAnalysis.prediction}
-                  </strong>
+              <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-3.5 rounded-lg space-y-1">
+                <div className="text-[#6E7180] uppercase tracking-wider text-[10px] font-bold">AI Classification (NLP)</div>
+                <div className="text-[#12131A]">
+                  Prediction: <strong>{aiAnalysis.prediction}</strong>
                 </div>
-                <div className="text-slate-300">
-                  Confidence:{" "}
-                  <strong>{((aiAnalysis.confidence || 0.85) * 100).toFixed(0)}%</strong>
+                <div className="text-[#12131A] tabular-nums">
+                  Confidence: <strong>{((aiAnalysis.confidence || 0.85) * 100).toFixed(0)}%</strong>
                 </div>
               </div>
             )}
@@ -315,11 +284,11 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
         )}
 
         {/* Close Button */}
-        <div className="flex justify-end pt-2 border-t border-slate-800">
+        <div className="flex justify-end pt-2 border-t border-[#C2B9AA]">
           <button
             type="button"
             onClick={onClose}
-            className="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-6 py-2 rounded-xl text-xs transition-colors cursor-pointer shadow"
+            className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
           >
             Close Reader
           </button>

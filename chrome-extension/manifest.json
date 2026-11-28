@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "FactVerify - Web3 Misinformation Inspector",
+  "version": "1.0.0",
+  "description": "Real-time AI and Ethereum blockchain verification for online news headlines and social media narratives.",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*",
+    "http://127.0.0.1:8545/*",
+    "http://localhost:8545/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FactVerify Inspector"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}

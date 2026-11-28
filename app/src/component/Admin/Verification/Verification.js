@@ -1,22 +1,15 @@
 import React, { Component } from 'react';
-import {
-  ShieldCheckIcon,
-  CheckCircleIcon,
-  BanIcon,
-  UserGroupIcon,
-  SearchIcon,
-  ClockIcon,
-} from '@heroicons/react/outline';
+import { Users, CheckCircle2, Ban, Search, RotateCw, Copy, Check } from 'lucide-react';
 
 import Navbar from '../../Navbar/Navigation';
 import NavbarAdmin from '../../Navbar/NavigationAdmin';
+import TopHeader from '../../Navbar/TopHeader';
 import AdminOnly from '../../AdminOnly';
 import ConfirmModal from '../../ConfirmModal';
 
 import getWeb3 from '../../../getWeb3';
 import newsDetection from '../../../contracts/newsDetection.json';
 
-import './Verification.css';
 
 export default class Verification extends Component {
   constructor(props) {
@@ -32,8 +25,23 @@ export default class Verification extends Component {
       searchQuery: '',
       activeFilter: 'all', // 'all' | 'verified' | 'unverified'
       confirmModal: null,
+      copiedAddressMap: {},
     };
   }
+
+  copyAddress = (address) => {
+    if (address) {
+      navigator.clipboard.writeText(address);
+      this.setState((prev) => ({
+        copiedAddressMap: { ...prev.copiedAddressMap, [address]: true },
+      }));
+      setTimeout(() => {
+        this.setState((prev) => ({
+          copiedAddressMap: { ...prev.copiedAddressMap, [address]: false },
+        }));
+      }, 2000);
+    }
+  };
 
   componentDidMount = async () => {
     await this.initBlockchain();
@@ -242,71 +250,80 @@ export default class Verification extends Component {
     const unverifiedCount = evaluators.filter((e) => !e.isVerified).length;
 
     return (
-      <div className="md:ml-64 pt-16 md:pt-6 px-4 pb-16 min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white animate-fade-in">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
         <NavbarAdmin />
 
-        <div className="w-full max-w-5xl mx-auto space-y-6">
-          {/* Header Card */}
-          <div className="bg-slate-900/80 border border-slate-800 p-6 md:p-8 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 backdrop-blur">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
-                <ShieldCheckIcon className="h-4 w-4" />
+        <TopHeader
+          account={this.state.account}
+          tickerText={`EVALUATORS = ${evaluators.length} TOTAL • ${verifiedCount} APPROVED`}
+          badgeText="ACCESS CONTROL"
+        />
+
+        <div className="w-full max-w-6xl mx-auto py-6 px-4 md:px-8 space-y-6">
+          {/* Page Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7180]">
                 Administrative Governance
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-                Evaluator Authentication & Access Control
-              </h1>
-              <p className="text-slate-400 text-xs md:text-sm max-w-2xl leading-relaxed">
-                Review credential applications, grant voting permissions to verified journalists and researchers, and restrict or ban accounts for guideline violations.
-              </p>
-            </div>
-
-            {/* Quick Metrics */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <div className="bg-slate-950/90 border border-slate-800 px-4 py-3 rounded-2xl text-center min-w-[90px]">
-                <span className="text-xl font-black text-white">{evaluators.length}</span>
-                <span className="block text-[10px] text-slate-400 uppercase font-semibold mt-0.5">Total</span>
-              </div>
-              <div className="bg-emerald-950/40 border border-emerald-800/50 px-4 py-3 rounded-2xl text-center min-w-[90px]">
-                <span className="text-xl font-black text-emerald-400">{verifiedCount}</span>
-                <span className="block text-[10px] text-emerald-300 uppercase font-semibold mt-0.5">Approved</span>
-              </div>
-              <div className="bg-amber-950/40 border border-amber-800/50 px-4 py-3 rounded-2xl text-center min-w-[90px]">
-                <span className="text-xl font-black text-amber-400">{unverifiedCount}</span>
-                <span className="block text-[10px] text-amber-300 uppercase font-semibold mt-0.5">Restricted</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Guideline Banner */}
-          <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-300">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-              <span>
-                <strong>Verification Standard:</strong> Only accredited journalists, investigative reporters, or verified subject experts should hold active evaluation status.
               </span>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] mt-1">
+                Evaluator Access Control
+              </h1>
             </div>
             <button
               onClick={this.loadEvaluators}
               disabled={isLoading}
               type="button"
-              className="text-xs bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-white px-3 py-1.5 rounded-xl border border-slate-700 transition-colors font-medium flex-shrink-0 self-start sm:self-auto"
+              className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
             >
-              Refresh on Chain ↻
+              <RotateCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+              <span>Refresh On-Chain</span>
             </button>
           </div>
 
-          {/* Search & Filter Toolbar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            {/* Filter Pills */}
-            <div className="flex p-1 bg-slate-900/90 rounded-2xl border border-slate-800 text-xs">
+          {/* Obsidian Summary Metrics Banner */}
+          <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#C2B9AA] gap-4 sm:gap-0">
+            <div className="sm:pr-6 flex items-center justify-between">
+              <div>
+                <span className="text-xs text-[#5C5952] block">Total Evaluators</span>
+                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{evaluators.length}</span>
+              </div>
+              <div className="h-9 w-9 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+                <Users className="h-4 w-4" strokeWidth={1.5} />
+              </div>
+            </div>
+
+            <div className="pt-4 sm:pt-0 sm:px-6 flex items-center justify-between">
+              <div>
+                <span className="text-xs text-[#5C5952] block">Approved & Active</span>
+                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{verifiedCount}</span>
+              </div>
+              <div className="h-9 w-9 rounded-full bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center">
+                <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+            </div>
+
+            <div className="pt-4 sm:pt-0 sm:pl-6 flex items-center justify-between">
+              <div>
+                <span className="text-xs text-[#5C5952] block">Restricted / Pending</span>
+                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{unverifiedCount}</span>
+              </div>
+              <div className="h-9 w-9 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+                <Ban className="h-4 w-4" strokeWidth={1.5} />
+              </div>
+            </div>
+          </div>
+
+          {/* Search & Segmented Filter Bar */}
+          <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
+            <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA]">
               <button
                 type="button"
                 onClick={() => this.setState({ activeFilter: 'all' })}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'all'
-                    ? 'bg-slate-800 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
                 }`}
               >
                 All ({evaluators.length})
@@ -314,148 +331,120 @@ export default class Verification extends Component {
               <button
                 type="button"
                 onClick={() => this.setState({ activeFilter: 'verified' })}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'verified'
-                    ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/60 shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
                 }`}
               >
-                <CheckCircleIcon className="h-3.5 w-3.5 text-emerald-400" />
                 Approved ({verifiedCount})
               </button>
               <button
                 type="button"
                 onClick={() => this.setState({ activeFilter: 'unverified' })}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'unverified'
-                    ? 'bg-rose-950 text-rose-300 border border-rose-700/60 shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
                 }`}
               >
-                <BanIcon className="h-3.5 w-3.5 text-rose-400" />
-                Restricted / Pending ({unverifiedCount})
+                Restricted ({unverifiedCount})
               </button>
             </div>
 
-            {/* Search Input */}
-            <div className="relative min-w-[240px]">
-              <SearchIcon className="h-4 w-4 text-slate-500 absolute left-3 top-3" />
+            <div className="relative min-w-[260px]">
+              <Search className="h-3.5 w-3.5 text-[#6E7180] absolute left-3 top-2.5" strokeWidth={1.5} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => this.setState({ searchQuery: e.target.value })}
-                placeholder="Search name, ID, role, or wallet..."
-                className="w-full bg-slate-900/90 border border-slate-800 focus:border-sky-500 text-white rounded-2xl pl-9 pr-3.5 py-2 text-xs focus:outline-none transition-colors shadow-inner"
+                placeholder="Search name, ID, or wallet..."
+                className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] placeholder-[#6E7180] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
               />
             </div>
           </div>
 
-          {/* Evaluator List Cards */}
+          {/* Evaluator Cards List */}
           {isLoading ? (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-12 text-center text-slate-400">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-400 mx-auto mb-3" />
-              <p className="text-xs">Synchronizing evaluator registry from Ethereum contract...</p>
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+              Synchronizing evaluator registry from Ethereum...
             </div>
           ) : filteredEvaluators.length === 0 ? (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-12 text-center space-y-3">
-              <div className="h-12 w-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
-                <UserGroupIcon className="h-6 w-6" />
-              </div>
-              <h3 className="text-base font-bold text-white">No Evaluators Found</h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                {searchQuery
-                  ? `No accounts matched your search "${searchQuery}".`
-                  : 'No users have registered with this criteria yet.'}
-              </p>
+            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+              {searchQuery
+                ? `No accounts matched search "${searchQuery}".`
+                : 'No evaluators registered with current criteria.'}
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {filteredEvaluators.map((evaluator) => {
                 const isVerified = evaluator.isVerified;
+                const isCopied = Boolean(this.state.copiedAddressMap[evaluator.address]);
 
                 return (
-                  <div
+                  <article
                     key={evaluator.address}
-                    className={`bg-slate-900/80 border rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all shadow-lg ${
-                      isVerified
-                        ? 'border-emerald-500/30 hover:border-emerald-500/60'
-                        : 'border-amber-500/30 hover:border-amber-500/60'
-                    }`}
+                    className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
-                    {/* Left: Evaluator Details */}
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold text-white tracking-tight">
-                          {evaluator.name}
-                        </h3>
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-slate-700">
-                          {evaluator.profession}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-bold text-[#12131A] text-sm">{evaluator.name}</span>
+                        <span className="px-2 py-0.5 rounded bg-[#D1C9BC] text-[#6E7180] text-[11px] font-medium">
+                          {evaluator.profession || 'Community'}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-800">
+                        <span className="text-[11px] text-[#6E7180] tabular-nums">
                           ID: {evaluator.idn}
                         </span>
                       </div>
 
-                      {/* Ethereum Wallet Address & Voting Activity */}
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                        <div className="flex items-center gap-1.5 font-mono text-slate-300">
-                          <span className="text-slate-500">Wallet:</span>
-                          <span className="bg-slate-950 px-2 py-0.5 rounded border border-slate-800 text-[11px] text-sky-400">
-                            {evaluator.address}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          {evaluator.hasVoted ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
-                              <CheckCircleIcon className="h-3.5 w-3.5" /> Participated in Voting
-                            </span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6E7180]">
+                        <span className="tabular-nums">
+                          {evaluator.address.substring(0, 10)}...{evaluator.address.substring(evaluator.address.length - 6)}
+                        </span>
+                        <button
+                          onClick={() => this.copyAddress(evaluator.address)}
+                          type="button"
+                          className="text-[#6E7180] hover:text-[#12131A] inline-flex items-center gap-1 cursor-pointer"
+                          title="Copy full address"
+                        >
+                          {isCopied ? (
+                            <Check className="h-3 w-3 text-[#1B4332]" strokeWidth={1.75} />
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                              <ClockIcon className="h-3.5 w-3.5" /> No votes submitted yet
-                            </span>
+                            <Copy className="h-3 w-3" strokeWidth={1.5} />
                           )}
-                        </div>
+                        </button>
+                        <span>•</span>
+                        <span>
+                          {evaluator.hasVoted ? 'Participated in voting' : 'No votes yet'}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Right: Status Badge & Action Controls */}
-                    <div className="flex items-center gap-3 flex-shrink-0 self-end md:self-center">
-                      {/* Status Tag */}
+                    <div className="flex items-center gap-2.5 flex-shrink-0">
                       {isVerified ? (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-600/60">
-                          <CheckCircleIcon className="h-4 w-4 text-emerald-400" />
-                          Approved & Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-950/80 text-amber-300 border border-amber-600/60">
-                          <ClockIcon className="h-4 w-4 text-amber-400" />
-                          Restricted / Pending
-                        </span>
-                      )}
-
-                      {/* Action Button: Ban vs Approve */}
-                      {isVerified ? (
-                        <button
-                          type="button"
-                          onClick={() => this.promptVerifyEvaluator(evaluator, false)}
-                          className="bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 font-semibold py-1.5 px-3.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-                        >
-                          <BanIcon className="h-3.5 w-3.5" />
-                          <span>Revoke / Ban Access</span>
-                        </button>
+                        <>
+                          <span className="px-2.5 py-1 rounded-md bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold">
+                            Approved
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => this.promptVerifyEvaluator(evaluator, false)}
+                            className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            Revoke Access
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
                           onClick={() => this.promptVerifyEvaluator(evaluator, true)}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-3.5 rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 cursor-pointer"
+                          className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                         >
-                          <CheckCircleIcon className="h-3.5 w-3.5" />
-                          <span>Approve Evaluator</span>
+                          Approve Credentials
                         </button>
                       )}
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>

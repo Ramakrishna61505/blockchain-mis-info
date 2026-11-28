@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FactVerify Inspector</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { width: 360px; background: #0f172a; color: #f8fafc; padding: 14px; font-size: 13px; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #1e293b; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: #38bdf8; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .tag { font-size: 10px; background: #1e293b; padding: 2px 6px; border-radius: 6px; color: #94a3b8; font-weight: 600; }
+    
+    .status-bar { display: flex; align-items: center; justify-content: space-between; background: #1e293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; font-size: 11px; }
+    .status-item { display: flex; align-items: center; gap: 6px; }
+    .status-indicator { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+
+    textarea { width: 100%; height: 75px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; color: #f8fafc; padding: 8px 10px; font-size: 12px; resize: none; margin-bottom: 10px; }
+    textarea:focus { outline: none; border-color: #38bdf8; }
+
+    .btn-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    button { flex: 1; padding: 8px 10px; border: none; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #0284c7; color: white; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary { background: #334155; color: #e2e8f0; }
+    .btn-secondary:hover { background: #475569; }
+
+    .result-card { display: none; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .result-card.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .verdict-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+    .badge-real { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-fake { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; font-size: 11px; }
+    .meta-item span { display: block; color: #94a3b8; font-size: 10px; margin-bottom: 2px; }
+    .meta-item strong { color: #f1f5f9; font-family: monospace; }
+
+    .footer { margin-top: 12px; text-align: center; font-size: 10px; color: #64748b; }
+    .footer a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="dot"></div>
+      FactVerify Inspector
+    </div>
+    <div class="tag">Web3 + AI</div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-item">
+      <div class="status-indicator" id="nlp-indicator"></div>
+      <span id="nlp-status">NLP: Checking...</span>
+    </div>
+    <div class="status-item">
+      <div class="status-indicator"></div>
+      <span>Ethereum: Ganache</span>
+    </div>
+  </div>
+
+  <textarea id="news-input" placeholder="Paste headline or claim, or click 'Detect on Page' below..."></textarea>
+
+  <div class="btn-row">
+    <button class="btn-secondary" id="detect-btn">Detect on Page</button>
+    <button class="btn-primary" id="verify-btn">Verify Authenticity</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div id="verdict-container"></div>
+    <p id="summary-text" style="color: #cbd5e1; font-size: 11px; line-height: 1.4; margin-bottom: 8px;"></p>
+    
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span>AI CONFIDENCE</span>
+        <strong id="conf-val">--%</strong>
+      </div>
+      <div class="meta-item">
+        <span>AUTHENTICITY PROB</span>
+        <strong id="prob-val">--%</strong>
+      </div>
+      <div class="meta-item" style="grid-column: span 2;">
+        <span>CONTENT HASH</span>
+        <strong id="hash-val" style="word-break: break-all;">--</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Anchored on Ethereum &bull; <a href="http://localhost:3000" target="_blank">Open Full Web3 Portal &rarr;</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

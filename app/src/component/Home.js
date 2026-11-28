@@ -3,27 +3,28 @@ import React, { Component } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import {
-  FolderAddIcon,
-  UserGroupIcon,
-  ChartPieIcon,
-  StopIcon,
-  ShieldCheckIcon,
-  SearchIcon,
-} from '@heroicons/react/outline';
+  FilePlus,
+  UserCheck,
+  Cpu,
+  ShieldCheck,
+  Activity,
+  Lock,
+  ArrowUpRight,
+} from 'lucide-react';
 
 // Components
 import Navbar from './Navbar/Navigation';
 import NavbarAdmin from './Navbar/NavigationAdmin';
+import TopHeader from './Navbar/TopHeader';
+import SkeletonLoader from './SkeletonLoader';
 import UserHome from './UserHome';
 import ConfirmModal from './ConfirmModal';
-import PortalLogin from './Auth/PortalLogin';
+import LandingPage from './Landing/LandingPage';
 
 // Contract
 import getWeb3 from '../getWeb3';
 import newsDetection from '../contracts/newsDetection.json';
 
-// CSS
-import './Home.css';
 
 export default class Home extends Component {
   constructor(props) {
@@ -38,8 +39,18 @@ export default class Home extends Component {
       elDetails: {},
       portalRole: sessionStorage.getItem('portalRole') || null,
       confirmModal: null,
+      copiedWallet: false,
+      adminTab: 'commands',
     };
   }
+
+  copyWalletAddress = () => {
+    if (this.state.account) {
+      navigator.clipboard.writeText(this.state.account);
+      this.setState({ copiedWallet: true });
+      setTimeout(() => this.setState({ copiedWallet: false }), 2000);
+    }
+  };
 
   componentDidMount = async () => {
     window.addEventListener('metamaskAccountChanged', this.handleAccountChange);
@@ -240,25 +251,18 @@ export default class Home extends Component {
   render() {
     const portalRole = sessionStorage.getItem('portalRole') || this.state.portalRole;
 
-    // 1. Gateway Screen: If user has not selected and authenticated into a portal
+    // 1. Landing Page: If user has not selected and authenticated into a portal
     if (!portalRole) {
-      return (
-        <PortalLogin
-          onLoginSuccess={(role) => {
-            this.setState({ portalRole: role });
-          }}
-        />
-      );
+      return <LandingPage />;
     }
 
     // 2. Loading state while Web3 initializes
     if (!this.state.web3) {
+      const isAdminPortal = portalRole === 'admin';
       return (
-        <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
-          <div className="text-center p-6 bg-slate-800 rounded-xl border border-slate-700">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-sky-400 mx-auto mb-3" />
-            <p className="text-slate-300 font-medium">Connecting to Web3 & Ethereum Network...</p>
-          </div>
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
+          {isAdminPortal ? <NavbarAdmin /> : <Navbar />}
+          <SkeletonLoader label="Connecting to Web3 & Ethereum Network..." />
         </div>
       );
     }
@@ -266,45 +270,23 @@ export default class Home extends Component {
     const isAdminView = portalRole === 'admin';
 
     return (
-      <div className="md:ml-64 pt-16 md:pt-6 px-4 pb-12 min-h-screen">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
         {isAdminView ? <NavbarAdmin /> : <Navbar />}
 
-        <div className="w-full max-w-4xl mx-auto space-y-4 mb-6">
-          {/* User Account & Role Banner */}
-          <div className="rounded-2xl bg-slate-800/90 border border-slate-700 p-4 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="overflow-hidden">
-              <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block mb-0.5">
-                Connected MetaMask Wallet
-              </span>
-              <p className="text-sm font-mono text-emerald-400 break-all font-semibold">
-                {this.state.account || 'Connecting wallet...'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {isAdminView ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-600">
-                  <ShieldCheckIcon className="h-4 w-4" />
-                  BLOCKCHAIN ADMIN
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-600">
-                  <SearchIcon className="h-4 w-4" />
-                  EVALUATOR WORKSPACE
-                </span>
-              )}
-              <button
-                onClick={this.handleSwitchAccountPrompt}
-                type="button"
-                className="text-xs bg-slate-700 hover:bg-sky-600 text-white font-semibold py-1 px-3 rounded-lg border border-slate-600 transition-colors cursor-pointer shadow"
-              >
-                Switch Wallet ⇄
-              </button>
-            </div>
-          </div>
-        </div>
+        <TopHeader
+          account={this.state.account}
+          tickerText={
+            this.state.elStarted && !this.state.elEnded
+              ? 'CONSENSUS_ROUND = ACTIVE • GANACHE (5777)'
+              : 'ETH_L1 = GANACHE (5777) • STANDBY'
+          }
+          badgeText={isAdminView ? 'ROLE: ROOT_ADMIN' : 'ROLE: EVALUATOR'}
+          onSwitchWallet={this.handleSwitchAccountPrompt}
+        />
 
-        {/* Dedicated Portal Content */}
-        {isAdminView ? this.renderAdminPortal() : this.renderEvaluatorPortal()}
+        <main className="pb-12">
+          {isAdminView ? this.renderAdminPortal() : this.renderEvaluatorPortal()}
+        </main>
 
         {/* Custom Confirmation / Alert Modal */}
         {this.state.confirmModal && (
@@ -330,128 +312,264 @@ export default class Home extends Component {
 
   // ================= ADMIN PORTAL =================
   renderAdminPortal = () => {
+    const isActive = this.state.elStarted && !this.state.elEnded;
+
     return (
-      <div className="w-full max-w-4xl mx-auto space-y-6">
-        {/* If session not started */}
+      <div className="w-full max-w-6xl mx-auto py-6 px-4 md:px-8 space-y-6">
         {!this.state.elStarted && !this.state.elEnded ? (
-          <div className="bg-slate-800 border border-slate-700 p-6 md:p-8 rounded-2xl shadow-xl">
-            <div className="mb-6">
-              <span className="text-xs font-semibold px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 uppercase tracking-wide">
-                Setup Required
-              </span>
-              <h2 className="text-2xl font-bold text-white mt-2">Initialize News Detection Session</h2>
-              <p className="text-slate-400 text-sm mt-1">
-                Configure your administrator profile and name the evaluation session to activate the round.
-              </p>
-            </div>
-            <this.AdminSetupForm />
-          </div>
-        ) : (
-          /* If session is active or ended */
-          <div className="space-y-6">
-            {/* Status Card */}
-            <div
-              className={`p-6 rounded-2xl border shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                this.state.elStarted && !this.state.elEnded
-                  ? 'bg-emerald-950/40 border-emerald-600/50'
-                  : 'bg-slate-800 border-slate-700'
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      this.state.elStarted && !this.state.elEnded
-                        ? 'bg-emerald-400 animate-pulse'
-                        : 'bg-rose-500'
-                    }`}
-                  />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    {this.state.elStarted && !this.state.elEnded
-                      ? 'Evaluation Round Active'
-                      : 'Evaluation Round Concluded'}
-                  </span>
+          <>
+            {/* Top Light-Grey Summary Banner */}
+            <section className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <span className="inline-block px-2.5 py-1 rounded-md bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] text-[11px] font-bold uppercase tracking-wider">
+                  Setup Required • Init Round
+                </span>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#12131A]">
+                  Initialize Verification Session
+                </h1>
+                <p className="text-xs text-[#5C5952] leading-relaxed">
+                  Configure your administrative identity and title the new verification round. Parameters commit directly into Ethereum smart contract memory.
+                </p>
+              </div>
+            </section>
+
+            {/* Asymmetric Grid for Admin Setup */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6">
+                <this.AdminSetupForm />
+              </div>
+
+              <div className="lg:col-span-5 bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 divide-y divide-[#C2B9AA]">
+                <div className="pb-5 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-[#5C5952] block">Contract Authority</span>
+                    <div className="text-xl font-bold text-[#12131A] tabular-nums">Account #0</div>
+                    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332]">
+                      Root Signer
+                    </span>
+                  </div>
+                  <div className="h-10 w-10 rounded-full bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center">
+                    <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
+                  </div>
                 </div>
-                <h2 className="text-xl md:text-2xl font-extrabold text-white mt-1 capitalize">
-                  {this.state.elDetails.newsdetectionTitle || 'Fact-Checking Session'}
-                </h2>
-                <p className="text-xs text-slate-400 mt-1">
-                  Admin:{' '}
-                  <strong className="text-slate-200 capitalize">
-                    {this.state.elDetails.adminName}
-                  </strong>{' '}
-                  ({this.state.elDetails.adminEmail})
+                <div className="pt-5 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-[#5C5952] block">Network Target</span>
+                    <div className="text-xl font-bold text-[#12131A] tabular-nums">Ganache 5777</div>
+                    <span className="text-[11px] text-[#5C5952]">Local EVM Consensus</span>
+                  </div>
+                  <div className="h-10 w-10 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+                    <Activity className="h-5 w-5" strokeWidth={1.5} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Top Light-Grey Summary Banner */}
+            <section className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-2 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold uppercase tracking-wider">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1B4332]" />
+                  <span>{isActive ? 'Round Active • Ganache L1' : 'Round Concluded'}</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#12131A] capitalize">
+                  {this.state.elDetails.newsdetectionTitle || 'Misinformation Verification Session'}
+                </h1>
+                <p className="text-xs text-[#5C5952] leading-relaxed">
+                  Administered by <span className="text-[#12131A] font-semibold">{this.state.elDetails.adminName}</span> ({this.state.elDetails.adminEmail}). All claims and evaluator approvals are notarized on Ethereum.
                 </p>
               </div>
 
-              {this.state.elStarted && !this.state.elEnded && (
+              {isActive && (
                 <button
                   onClick={this.promptEndRound}
-                  className="bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2.5 px-5 rounded-lg text-sm flex items-center gap-2 shadow-lg transition-colors cursor-pointer"
+                  type="button"
+                  className="bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 flex-shrink-0"
                 >
-                  <StopIcon className="h-5 w-5" />
-                  End Round
+                  <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Terminate & Lock Round</span>
                 </button>
               )}
+            </section>
+
+            {/* Two-Column Asymmetric Dashboard Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Primary White Interactive Card */}
+              <div className="lg:col-span-7 bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-6">
+                {/* Segmented Tab Bar */}
+                <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA] text-xs">
+                  <button
+                    type="button"
+                    onClick={() => this.setState({ adminTab: 'commands' })}
+                    className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer ${
+                      this.state.adminTab === 'commands'
+                        ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                        : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                    }`}
+                  >
+                    ADMIN OPERATIONS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => this.setState({ adminTab: 'ledger' })}
+                    className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer ${
+                      this.state.adminTab === 'ledger'
+                        ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
+                        : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                    }`}
+                  >
+                    LEDGER & AI
+                  </button>
+                </div>
+
+                {this.state.adminTab === 'commands' ? (
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-xl border border-[#C2B9AA] bg-[#DDD7CC] space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E7180]">
+                        01 / Evidence Ingestion
+                      </span>
+                      <h3 className="text-sm font-bold text-[#12131A]">
+                        Publish Claims & Document Evidence
+                      </h3>
+                      <p className="text-xs text-[#6E7180]">
+                        Submit headlines, live URLs, or PDF/DOCX documents with IPFS pinning and NLP pre-scan.
+                      </p>
+                      <div className="pt-1">
+                        <Link
+                          to="/AddNews"
+                          className="inline-flex items-center gap-1.5 bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                        >
+                          <FilePlus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Open Publisher Portal</span>
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-xl border border-[#C2B9AA] bg-[#DDD7CC] space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E7180]">
+                        02 / Access Control
+                      </span>
+                      <h3 className="text-sm font-bold text-[#12131A]">
+                        Authenticate Evaluator Registry
+                      </h3>
+                      <p className="text-xs text-[#6E7180]">
+                        Approve verified journalists and subject experts or revoke compromised accounts.
+                      </p>
+                      <div className="pt-1">
+                        <Link
+                          to="/Verification"
+                          className="inline-flex items-center gap-1.5 bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                        >
+                          <UserCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Manage Evaluators</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-xl border border-[#C2B9AA] bg-[#DDD7CC] space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E7180]">
+                        03 / Dual Synthesis
+                      </span>
+                      <h3 className="text-sm font-bold text-[#12131A]">
+                        Consensus Ledger & Transformer AI
+                      </h3>
+                      <p className="text-xs text-[#6E7180]">
+                        Inspect finalized on-chain tallies, continuous NLP weights, and QR authenticity certificates.
+                      </p>
+                      <div className="pt-1 flex flex-wrap gap-2.5">
+                        <Link
+                          to="/Final_Outcomes"
+                          className="inline-flex items-center gap-1.5 bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                        >
+                          <Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>View Dual AI Analysis</span>
+                        </Link>
+                        <Link
+                          to="/Outcomes"
+                          className="inline-flex items-center gap-1.5 bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                        >
+                          <span>Consensus Ledger</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Key-Value Metadata List */}
+                <div className="border-t border-[#C2B9AA] pt-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#6E7180]">Session Status</span>
+                    <span className="font-bold text-[#12131A] tabular-nums">
+                      {isActive ? 'ACTIVE' : 'CONCLUDED'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#6E7180]">Administrator</span>
+                    <span className="font-bold text-[#12131A]">{this.state.elDetails.adminName}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#6E7180]">Ethereum Network</span>
+                    <span className="font-bold text-[#12131A] tabular-nums">Ganache (5777)</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Light-Grey Stats Stack */}
+              <div className="lg:col-span-5 bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 divide-y divide-[#C2B9AA]">
+                <div className="pb-5 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-[#5C5952] block">Round State</span>
+                    <div className="text-2xl font-bold text-[#12131A] tabular-nums tracking-[-0.02em]">
+                      {isActive ? 'LIVE' : 'LOCKED'}
+                    </div>
+                    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332]">
+                      {isActive ? 'Accepting Votes' : 'Finalized'}
+                    </span>
+                  </div>
+                  <div className="h-10 w-10 rounded-full bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center flex-shrink-0">
+                    <Activity className="h-5 w-5" strokeWidth={1.75} />
+                  </div>
+                </div>
+
+                <div className="py-5 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-[#5C5952] block">Verification Engine</span>
+                    <div className="text-2xl font-bold text-[#12131A] tabular-nums tracking-[-0.02em]">
+                      50% / 50%
+                    </div>
+                    <span className="text-[11px] text-[#5C5952]">On-Chain + NLP Synthesis</span>
+                  </div>
+                  <div className="h-10 w-10 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center flex-shrink-0">
+                    <Cpu className="h-5 w-5" strokeWidth={1.5} />
+                  </div>
+                </div>
+
+                <div className="pt-5 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs text-[#5C5952] block">Quick Navigation</span>
+                    <div className="text-lg font-bold text-[#12131A]">Smart Contract</div>
+                    <div className="pt-1 flex items-center gap-3 text-xs">
+                      <Link to="/AddNews" className="text-[#12131A] font-semibold underline hover:text-[#5C5952] flex items-center gap-1">
+                        <span>Add News</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                      <Link to="/Verification" className="text-[#12131A] font-semibold underline hover:text-[#5C5952] flex items-center gap-1">
+                        <span>Evaluators</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="h-10 w-10 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center flex-shrink-0">
+                    <ShieldCheck className="h-5 w-5" strokeWidth={1.5} />
+                  </div>
+                </div>
+              </div>
             </div>
-
-            {/* Admin Management Action Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex flex-col justify-between hover:border-emerald-500 transition-all shadow-lg">
-                <div>
-                  <div className="h-12 w-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
-                    <FolderAddIcon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-1">Add & Manage News</h3>
-                  <p className="text-slate-400 text-xs leading-relaxed">
-                    Submit news statements, URL articles, or PDF documents into smart contract storage with AI analysis.
-                  </p>
-                </div>
-                <Link
-                  to="/AddNews"
-                  className="mt-5 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg text-sm text-center block transition-colors"
-                >
-                  Add News &rarr;
-                </Link>
-              </div>
-
-              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex flex-col justify-between hover:border-sky-500 transition-all shadow-lg">
-                <div>
-                  <div className="h-12 w-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center mb-4">
-                    <UserGroupIcon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-1">Authenticate Evaluators</h3>
-                  <p className="text-slate-400 text-xs leading-relaxed">
-                    Review incoming registrations and verify legitimate journalists and community members to evaluate.
-                  </p>
-                </div>
-                <Link
-                  to="/Verification"
-                  className="mt-5 w-full bg-sky-600 hover:bg-sky-500 text-white font-medium py-2 px-4 rounded-lg text-sm text-center block transition-colors"
-                >
-                  Manage Evaluators &rarr;
-                </Link>
-              </div>
-
-              <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl flex flex-col justify-between hover:border-indigo-500 transition-all shadow-lg">
-                <div>
-                  <div className="h-12 w-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
-                    <ChartPieIcon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-1">Final Outcomes (NLP)</h3>
-                  <p className="text-slate-400 text-xs leading-relaxed">
-                    View dual-verification synthesis combining decentralized votes with the continuous NLP model.
-                  </p>
-                </div>
-                <Link
-                  to="/Final_Outcomes"
-                  className="mt-5 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-4 rounded-lg text-sm text-center block transition-colors"
-                >
-                  View Final Results &rarr;
-                </Link>
-              </div>
-            </div>
-          </div>
+          </>
         )}
       </div>
     );
@@ -472,59 +590,59 @@ export default class Home extends Component {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">First Name *</label>
+            <label className="block text-xs font-medium text-[#6E7180] mb-1.5">First Name *</label>
             <input
-              className="bg-slate-900 border border-slate-700 text-white p-3 rounded-lg w-full text-sm focus:border-emerald-500 focus:outline-none"
+              className="bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
               placeholder="e.g. John"
               {...register('adminFName', { required: true })}
             />
             {errors.adminFName && (
-              <span className="text-xs text-rose-400 mt-1 block">First name is required</span>
+              <span className="text-xs text-rose-600 mt-1 block">First name is required</span>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Last Name *</label>
+            <label className="block text-xs font-medium text-[#6E7180] mb-1.5">Last Name *</label>
             <input
-              className="bg-slate-900 border border-slate-700 text-white p-3 rounded-lg w-full text-sm focus:border-emerald-500 focus:outline-none"
+              className="bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
               placeholder="e.g. Doe"
               {...register('adminLName', { required: true })}
             />
             {errors.adminLName && (
-              <span className="text-xs text-rose-400 mt-1 block">Last name is required</span>
+              <span className="text-xs text-rose-600 mt-1 block">Last name is required</span>
             )}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Email *</label>
+          <label className="block text-xs font-medium text-[#6E7180] mb-1.5">Email *</label>
           <input
-            className="bg-slate-900 border border-slate-700 text-white p-3 rounded-lg w-full text-sm focus:border-emerald-500 focus:outline-none"
+            className="bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
             placeholder="e.g. admin@news.org"
             type="email"
             {...register('adminEmail', { required: true })}
           />
           {errors.adminEmail && (
-            <span className="text-xs text-rose-400 mt-1 block">Valid email is required</span>
+            <span className="text-xs text-rose-600 mt-1 block">Valid email is required</span>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">
+          <label className="block text-xs font-medium text-[#6E7180] mb-1.5">
             Fact-Checking Session Title *
           </label>
           <input
-            className="bg-slate-900 border border-slate-700 text-white p-3 rounded-lg w-full text-sm focus:border-emerald-500 focus:outline-none"
+            className="bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
             placeholder="e.g. 2026 Global Election Misinformation Verification"
             {...register('newsdetectionTitle', { required: true })}
           />
           {errors.newsdetectionTitle && (
-            <span className="text-xs text-rose-400 mt-1 block">Session title is required</span>
+            <span className="text-xs text-rose-600 mt-1 block">Session title is required</span>
           )}
         </div>
 
         <button
           type="submit"
-          className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-lg text-sm shadow-lg transition-colors cursor-pointer"
+          className="w-full bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
         >
           Initialize & Start Session
         </button>
@@ -534,26 +652,32 @@ export default class Home extends Component {
 
   // ================= EVALUATOR PORTAL =================
   renderEvaluatorPortal = () => {
-    return (
-      <div className="w-full max-w-4xl mx-auto space-y-6">
-        {!this.state.elStarted && !this.state.elEnded ? (
-          <div className="bg-slate-800 border border-slate-700 p-8 rounded-2xl text-center shadow-xl">
-            <div className="text-4xl mb-3">⏳</div>
-            <h2 className="text-xl font-bold text-white mb-2">Evaluation Session Not Initialized</h2>
-            <p className="text-slate-400 text-sm max-w-md mx-auto mb-5">
-              The administrator has not initialized this round yet. You can still register your profile so you are ready to evaluate news once the session begins.
+    if (!this.state.elStarted && !this.state.elEnded) {
+      return (
+        <div className="w-full max-w-6xl mx-auto py-8 px-4 md:px-8">
+          <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-8 max-w-xl space-y-4">
+            <span className="inline-block px-2.5 py-1 rounded-md bg-[#D1C9BC] text-[#6E7180] text-[11px] font-bold uppercase tracking-wider">
+              Standby • Session Inactive
+            </span>
+            <h2 className="text-xl font-bold tracking-[-0.02em] text-[#12131A]">
+              Evaluation Session Not Initialized
+            </h2>
+            <p className="text-xs text-[#6E7180] leading-relaxed">
+              The administrator has not initialized this round yet. You can still register your evaluator credentials so you are ready to evaluate claims once the session begins.
             </p>
-            <Link
-              to="/Registration"
-              className="inline-block bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-6 rounded-lg text-sm transition-colors"
-            >
-              Go to Evaluator Registration &rarr;
-            </Link>
+            <div className="pt-2">
+              <Link
+                to="/Registration"
+                className="inline-flex items-center gap-1.5 bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors"
+              >
+                <span>Go to Evaluator Registration</span>
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Link>
+            </div>
           </div>
-        ) : (
-          <UserHome el={this.state.elDetails} />
-        )}
-      </div>
-    );
+        </div>
+      );
+    }
+    return <UserHome el={this.state.elDetails} />;
   };
 }
