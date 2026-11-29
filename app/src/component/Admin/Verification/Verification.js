@@ -212,7 +212,7 @@ export default class Verification extends Component {
       return (
         <>
           {isAdmin ? <NavbarAdmin /> : <Navbar />}
-          <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">
+          <div className="min-h-screen bg-[#040805] flex items-center justify-center text-[#E6F4EA] font-mono">
             <div className="text-center p-6 bg-slate-900 rounded-2xl border border-slate-800">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-400 mx-auto mb-3" />
               <p className="text-slate-300 text-sm">Connecting to Web3 & Smart Contract...</p>
@@ -250,7 +250,7 @@ export default class Verification extends Component {
     const unverifiedCount = evaluators.filter((e) => !e.isVerified).length;
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
         <NavbarAdmin />
 
         <TopHeader
@@ -263,10 +263,10 @@ export default class Verification extends Component {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7180]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A9984]">
                 Administrative Governance
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#E6F4EA] mt-1">
                 Evaluator Access Control
               </h1>
             </div>
@@ -274,7 +274,7 @@ export default class Verification extends Component {
               onClick={this.loadEvaluators}
               disabled={isLoading}
               type="button"
-              className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
+              className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-2 self-start sm:self-auto"
             >
               <RotateCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
               <span>Refresh On-Chain</span>
@@ -282,48 +282,48 @@ export default class Verification extends Component {
           </div>
 
           {/* Obsidian Summary Metrics Banner */}
-          <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#C2B9AA] gap-4 sm:gap-0">
+          <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#163320] gap-4 sm:gap-0">
             <div className="sm:pr-6 flex items-center justify-between">
               <div>
-                <span className="text-xs text-[#5C5952] block">Total Evaluators</span>
-                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{evaluators.length}</span>
+                <span className="text-xs text-[#7A9984] block">Total Evaluators</span>
+                <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{evaluators.length}</span>
               </div>
-              <div className="h-9 w-9 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+              <div className="h-9 w-9 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
                 <Users className="h-4 w-4" strokeWidth={1.5} />
               </div>
             </div>
 
             <div className="pt-4 sm:pt-0 sm:px-6 flex items-center justify-between">
               <div>
-                <span className="text-xs text-[#5C5952] block">Approved & Active</span>
-                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{verifiedCount}</span>
+                <span className="text-xs text-[#7A9984] block">Approved & Active</span>
+                <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{verifiedCount}</span>
               </div>
-              <div className="h-9 w-9 rounded-full bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center">
+              <div className="h-9 w-9 rounded-full bg-[#0B1910] text-[#22FF77] flex items-center justify-center">
                 <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
               </div>
             </div>
 
             <div className="pt-4 sm:pt-0 sm:pl-6 flex items-center justify-between">
               <div>
-                <span className="text-xs text-[#5C5952] block">Restricted / Pending</span>
-                <span className="text-2xl font-bold tabular-nums text-[#12131A]">{unverifiedCount}</span>
+                <span className="text-xs text-[#7A9984] block">Restricted / Pending</span>
+                <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{unverifiedCount}</span>
               </div>
-              <div className="h-9 w-9 rounded-full bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] flex items-center justify-center">
+              <div className="h-9 w-9 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
                 <Ban className="h-4 w-4" strokeWidth={1.5} />
               </div>
             </div>
           </div>
 
           {/* Search & Segmented Filter Bar */}
-          <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
-            <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA]">
+          <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
+            <div className="flex p-1 bg-[#070D09] rounded-lg border border-[#163320]">
               <button
                 type="button"
                 onClick={() => this.setState({ activeFilter: 'all' })}
                 className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'all'
-                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                    ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                    : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                 }`}
               >
                 All ({evaluators.length})
@@ -333,8 +333,8 @@ export default class Verification extends Component {
                 onClick={() => this.setState({ activeFilter: 'verified' })}
                 className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'verified'
-                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                    ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                    : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                 }`}
               >
                 Approved ({verifiedCount})
@@ -344,8 +344,8 @@ export default class Verification extends Component {
                 onClick={() => this.setState({ activeFilter: 'unverified' })}
                 className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                   activeFilter === 'unverified'
-                    ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                    : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                    ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                    : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                 }`}
               >
                 Restricted ({unverifiedCount})
@@ -353,24 +353,24 @@ export default class Verification extends Component {
             </div>
 
             <div className="relative min-w-[260px]">
-              <Search className="h-3.5 w-3.5 text-[#6E7180] absolute left-3 top-2.5" strokeWidth={1.5} />
+              <Search className="h-3.5 w-3.5 text-[#7A9984] absolute left-3 top-2.5" strokeWidth={1.5} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => this.setState({ searchQuery: e.target.value })}
                 placeholder="Search name, ID, or wallet..."
-                className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] placeholder-[#6E7180] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
+                className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] placeholder-[#7A9984] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
               />
             </div>
           </div>
 
           {/* Evaluator Cards List */}
           {isLoading ? (
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+            <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-12 text-center text-[#7A9984] text-xs">
               Synchronizing evaluator registry from Ethereum...
             </div>
           ) : filteredEvaluators.length === 0 ? (
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+            <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-12 text-center text-[#7A9984] text-xs">
               {searchQuery
                 ? `No accounts matched search "${searchQuery}".`
                 : 'No evaluators registered with current criteria.'}
@@ -384,31 +384,31 @@ export default class Verification extends Component {
                 return (
                   <article
                     key={evaluator.address}
-                    className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="bg-[#0A120D] border border-[#163320] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-bold text-[#12131A] text-sm">{evaluator.name}</span>
-                        <span className="px-2 py-0.5 rounded bg-[#D1C9BC] text-[#6E7180] text-[11px] font-medium">
+                        <span className="font-bold text-[#E6F4EA] text-sm">{evaluator.name}</span>
+                        <span className="px-2 py-0.5 rounded bg-[#070D09] text-[#7A9984] text-[11px] font-medium">
                           {evaluator.profession || 'Community'}
                         </span>
-                        <span className="text-[11px] text-[#6E7180] tabular-nums">
+                        <span className="text-[11px] text-[#7A9984] tabular-nums">
                           ID: {evaluator.idn}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6E7180]">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7A9984]">
                         <span className="tabular-nums">
                           {evaluator.address.substring(0, 10)}...{evaluator.address.substring(evaluator.address.length - 6)}
                         </span>
                         <button
                           onClick={() => this.copyAddress(evaluator.address)}
                           type="button"
-                          className="text-[#6E7180] hover:text-[#12131A] inline-flex items-center gap-1 cursor-pointer"
+                          className="text-[#7A9984] hover:text-[#E6F4EA] inline-flex items-center gap-1 cursor-pointer"
                           title="Copy full address"
                         >
                           {isCopied ? (
-                            <Check className="h-3 w-3 text-[#1B4332]" strokeWidth={1.75} />
+                            <Check className="h-3 w-3 text-[#22FF77]" strokeWidth={1.75} />
                           ) : (
                             <Copy className="h-3 w-3" strokeWidth={1.5} />
                           )}
@@ -423,13 +423,13 @@ export default class Verification extends Component {
                     <div className="flex items-center gap-2.5 flex-shrink-0">
                       {isVerified ? (
                         <>
-                          <span className="px-2.5 py-1 rounded-md bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold">
+                          <span className="px-2.5 py-1 rounded-md bg-[#0B1910] text-[#22FF77] text-[11px] font-bold">
                             Approved
                           </span>
                           <button
                             type="button"
                             onClick={() => this.promptVerifyEvaluator(evaluator, false)}
-                            className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] text-[#12131A] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                            className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                           >
                             Revoke Access
                           </button>
@@ -438,7 +438,7 @@ export default class Verification extends Component {
                         <button
                           type="button"
                           onClick={() => this.promptVerifyEvaluator(evaluator, true)}
-                          className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          className="bg-[#0A120D] hover:bg-[#070D09] border border-[#163320] text-[#E6F4EA] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                         >
                           Approve Credentials
                         </button>

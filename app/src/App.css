@@ -1,67 +1,75 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap');
+
+:root {
+  --font-mono: 'JetBrains Mono', monospace;
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: var(--font-mono);
 }
 
 body {
   overflow-x: hidden;
-  background-color: #DDD7CC;
-  color: #12131A;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color-scheme: light;
+  background-color: #040805;
+  color: #E6F4EA;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "liga" 1, "calt" 1;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: #12131A;
-  color: #FFFFFF;
+  background-color: #22FF77;
+  color: #040805;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #12131A;
+  color: #E6F4EA;
 }
 
 p {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   line-height: 1.6;
 }
 
 button, input, textarea, select {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 code {
-  font-family: 'JetBrains Mono', monospace;
-  background-color: #D1C9BC;
-  color: #12131A;
-  border: 1px solid #C2B9AA;
+  font-family: var(--font-mono);
+  background-color: #0B1910;
+  color: #22FF77;
+  border: 1px solid #1A3D26;
   padding: 2px 6px;
   font-size: 90%;
   border-radius: 6px;
 }
 
-/* Minimalist Light Scrollbar */
+/* CRT Terminal Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #DDD7CC;
+  background: #040805;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4D6E0;
+  background: #163320;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8E92A4;
+  background: #22FF77;
 }

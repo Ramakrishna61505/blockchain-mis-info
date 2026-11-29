@@ -86,17 +86,17 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
   const fakePct = totalVotes > 0 ? ((parseInt(fakeCount) / totalVotes) * 100).toFixed(1) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#12131A]/60 font-mono">
-      <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl max-w-4xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#040805]/80 font-mono">
+      <div className="bg-[#0A120D] border border-[#163320] rounded-xl max-w-4xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
         {/* Header Metadata Bar */}
-        <div className="flex items-start justify-between border-b border-[#C2B9AA] pb-3 gap-3">
+        <div className="flex items-start justify-between border-b border-[#163320] pb-3 gap-3">
           <div>
-            <div className="text-[11px] text-[#6E7180] uppercase tracking-widest flex items-center gap-2 mb-1">
+            <div className="text-[11px] text-[#7A9984] uppercase tracking-widest flex items-center gap-2 mb-1">
               <span>Evidence Record</span>
               {id !== undefined && (
                 <>
                   <span>•</span>
-                  <span className="text-[#12131A] font-bold tabular-nums">
+                  <span className="text-[#E6F4EA] font-bold tabular-nums">
                     CLAIM #{String(id).padStart(4, '0')}
                   </span>
                 </>
@@ -108,13 +108,13 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
                 </>
               )}
             </div>
-            <h2 className="text-lg md:text-xl font-bold text-[#12131A] tracking-[-0.02em] leading-snug">
+            <h2 className="text-lg md:text-xl font-bold text-[#E6F4EA] tracking-[-0.02em] leading-snug">
               {headline}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-[#6E7180] hover:text-[#12131A] text-sm font-bold p-1 cursor-pointer"
+            className="text-[#7A9984] hover:text-[#E6F4EA] text-sm font-bold p-1 cursor-pointer"
           >
             ✕
           </button>
@@ -122,7 +122,7 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* Media / Image */}
         {image && (
-          <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-2 rounded-lg max-h-80 flex items-center justify-center">
+          <div className="bg-[#040805] border border-[#163320] p-2 rounded-lg max-h-80 flex items-center justify-center">
             <img
               src={image}
               alt="News media"
@@ -136,13 +136,13 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* Source Link if from Web URL */}
         {url && (
-          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#DDD7CC] border border-[#C2B9AA] text-xs gap-2">
-            <span className="text-[#6E7180] truncate max-w-md">URL: {url}</span>
+          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#040805] border border-[#163320] text-xs gap-2">
+            <span className="text-[#7A9984] truncate max-w-md">URL: {url}</span>
             <a
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="text-[#12131A] font-bold hover:underline"
+              className="text-[#E6F4EA] font-bold hover:underline"
             >
               Open Source URL →
             </a>
@@ -151,7 +151,7 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* IPFS Decentralized Storage Proof */}
         {news.ipfs_cid && (
-          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#D8F3DC] text-[#1B4332] text-xs gap-2">
+          <div className="flex flex-wrap items-center justify-between p-3 rounded-lg bg-[#0B1910] text-[#22FF77] text-xs gap-2">
             <span className="font-medium">
               IPFS CID: <strong className="font-bold">{news.ipfs_cid}</strong>
             </span>
@@ -168,29 +168,29 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* 1. DOCUMENT CONTENT */}
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-[#6E7180] block">
+          <label className="text-xs font-bold uppercase tracking-wider text-[#7A9984] block">
             Article / Evidence Full Text
           </label>
-          <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-4 rounded-lg text-[#12131A] text-xs leading-relaxed max-h-64 overflow-y-auto whitespace-pre-wrap">
+          <div className="bg-[#040805] border border-[#163320] p-4 rounded-lg text-[#E6F4EA] text-xs leading-relaxed max-h-64 overflow-y-auto whitespace-pre-wrap">
             {body || headline}
           </div>
         </div>
 
         {/* 2. EXPLAINABLE AI (XAI) DIAGNOSTICS (Obsidian Panel) */}
-        <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] p-5 rounded-xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C2B9AA] pb-3 text-xs">
+        <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] p-5 rounded-xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#163320] pb-3 text-xs">
             <div>
-              <div className="text-[10px] text-[#5C5952] uppercase tracking-widest">
+              <div className="text-[10px] text-[#7A9984] uppercase tracking-widest">
                 AI Diagnostics • Explainable Heuristics
               </div>
-              <h3 className="text-sm font-bold text-[#12131A] mt-0.5">
+              <h3 className="text-sm font-bold text-[#E6F4EA] mt-0.5">
                 Linguistic Heuristics & Sentiment Diagnostics
               </h3>
             </div>
             <button
               onClick={() => setShowXaiDetails(!showXaiDetails)}
               type="button"
-              className="bg-[#232530] hover:bg-[#2f3241] text-[#FFFFFF] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+              className="bg-[#0B1910] hover:border-[#22FF77] border border-[#1E462B] text-[#E6F4EA] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
             >
               {showXaiDetails ? "Hide XAI" : "Show XAI"}
             </button>
@@ -198,23 +198,23 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
           {/* XAI Quantitative Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
-              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Objectivity</span>
-              <div className="text-lg font-bold text-[#12131A] tabular-nums">
+            <div className="bg-[#0A120D] border border-[#163320] p-3.5 rounded-lg">
+              <span className="text-[#7A9984] block text-[10px] uppercase tracking-widest mb-1">Objectivity</span>
+              <div className="text-lg font-bold text-[#E6F4EA] tabular-nums">
                 {xaiFindings.objectivityScore}%
               </div>
             </div>
 
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
-              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Sensationalism</span>
-              <div className="text-lg font-bold text-[#12131A] tabular-nums">
+            <div className="bg-[#0A120D] border border-[#163320] p-3.5 rounded-lg">
+              <span className="text-[#7A9984] block text-[10px] uppercase tracking-widest mb-1">Sensationalism</span>
+              <div className="text-lg font-bold text-[#E6F4EA] tabular-nums">
                 {xaiFindings.sensationalCount} phrases
               </div>
             </div>
 
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] p-3.5 rounded-lg">
-              <span className="text-[#5C5952] block text-[10px] uppercase tracking-widest mb-1">Attributions</span>
-              <div className="text-lg font-bold text-[#D8F3DC] tabular-nums">
+            <div className="bg-[#0A120D] border border-[#163320] p-3.5 rounded-lg">
+              <span className="text-[#7A9984] block text-[10px] uppercase tracking-widest mb-1">Attributions</span>
+              <div className="text-lg font-bold text-[#0B1910] tabular-nums">
                 {xaiFindings.institutionalCount} verified
               </div>
             </div>
@@ -222,8 +222,8 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
           {/* XAI Flagged Sentences List */}
           {showXaiDetails && (
-            <div className="space-y-2 pt-2 border-t border-[#C2B9AA]">
-              <span className="text-[10px] uppercase tracking-widest text-[#5C5952] block mb-1">
+            <div className="space-y-2 pt-2 border-t border-[#163320]">
+              <span className="text-[10px] uppercase tracking-widest text-[#7A9984] block mb-1">
                 Detected Semantic Indicators
               </span>
               {xaiFindings.flaggedSentences.length > 0 ? (
@@ -231,13 +231,13 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
                   {xaiFindings.flaggedSentences.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3 rounded-lg bg-[#232530] text-xs text-[#FFFFFF] space-y-1"
+                      className="p-3 rounded-lg bg-[#163320] text-xs text-[#FFFFFF] space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2 text-[10px]">
-                        <span className="text-[#5C5952] tabular-nums">
+                        <span className="text-[#7A9984] tabular-nums">
                           Sentence #{item.id}
                         </span>
-                        <span className={item.tone === "institutional" ? "px-2 py-0.5 rounded bg-[#D8F3DC] text-[#1B4332] font-bold" : "text-[#FFFFFF] font-bold"}>
+                        <span className={item.tone === "institutional" ? "px-2 py-0.5 rounded bg-[#0B1910] text-[#22FF77] font-bold" : "text-[#FFFFFF] font-bold"}>
                           {item.tag}
                         </span>
                       </div>
@@ -246,7 +246,7 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
                   ))}
                 </div>
               ) : (
-                <div className="p-3 bg-[#EAE4D9] border border-[#C2B9AA] rounded-lg text-xs text-[#5C5952]">
+                <div className="p-3 bg-[#0A120D] border border-[#163320] rounded-lg text-xs text-[#7A9984]">
                   No sensational or speculative linguistic patterns detected.
                 </div>
               )}
@@ -256,26 +256,26 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
 
         {/* 3. CONSENSUS & AI STATS */}
         {(totalVotes > 0 || aiAnalysis) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#C2B9AA] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#163320] text-xs">
             {totalVotes > 0 && (
-              <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-3.5 rounded-lg space-y-1">
-                <div className="text-[#6E7180] uppercase tracking-wider text-[10px] font-bold">Blockchain Consensus</div>
-                <div className="text-[#12131A] tabular-nums">
+              <div className="bg-[#040805] border border-[#163320] p-3.5 rounded-lg space-y-1">
+                <div className="text-[#7A9984] uppercase tracking-wider text-[10px] font-bold">Blockchain Consensus</div>
+                <div className="text-[#E6F4EA] tabular-nums">
                   Authentic: <strong>{authPct}%</strong> ({voteCount} votes)
                 </div>
-                <div className="text-[#12131A] tabular-nums">
+                <div className="text-[#E6F4EA] tabular-nums">
                   Misinfo: <strong>{fakePct}%</strong> ({fakeCount} votes)
                 </div>
               </div>
             )}
 
             {aiAnalysis && (
-              <div className="bg-[#DDD7CC] border border-[#C2B9AA] p-3.5 rounded-lg space-y-1">
-                <div className="text-[#6E7180] uppercase tracking-wider text-[10px] font-bold">AI Classification (NLP)</div>
-                <div className="text-[#12131A]">
+              <div className="bg-[#040805] border border-[#163320] p-3.5 rounded-lg space-y-1">
+                <div className="text-[#7A9984] uppercase tracking-wider text-[10px] font-bold">AI Classification (NLP)</div>
+                <div className="text-[#E6F4EA]">
                   Prediction: <strong>{aiAnalysis.prediction}</strong>
                 </div>
-                <div className="text-[#12131A] tabular-nums">
+                <div className="text-[#E6F4EA] tabular-nums">
                   Confidence: <strong>{((aiAnalysis.confidence || 0.85) * 100).toFixed(0)}%</strong>
                 </div>
               </div>
@@ -284,11 +284,11 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
         )}
 
         {/* Close Button */}
-        <div className="flex justify-end pt-2 border-t border-[#C2B9AA]">
+        <div className="flex justify-end pt-2 border-t border-[#163320]">
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
+            className="bg-[#0A120D] hover:bg-[#070D09] border border-[#163320] text-[#E6F4EA] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
           >
             Close Reader
           </button>

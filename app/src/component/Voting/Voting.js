@@ -461,18 +461,18 @@ export default class Voting extends Component {
     if (isElStarted && !isElEnded) {
       if (!currentEvaluator.isRegistered) {
         return (
-          <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E7180]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A9984]">
                 Authentication Required
               </span>
-              <p className="text-xs text-[#6E7180] max-w-xl">
+              <p className="text-xs text-[#7A9984] max-w-xl">
                 Connected as a guest address. Submit your evaluator credentials so the administrator can authorize your votes on Ethereum.
               </p>
             </div>
             <Link
               to="/Registration"
-              className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors flex-shrink-0"
+              className="bg-[#0A120D] hover:bg-[#070D09] border border-[#163320] text-[#E6F4EA] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors flex-shrink-0"
             >
               Go to Registration
             </Link>
@@ -482,14 +482,14 @@ export default class Voting extends Component {
 
       if (!currentEvaluator.isVerified) {
         return (
-          <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-2">
+          <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-2">
             <div className="flex items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded bg-[#D1C9BC] text-[#12131A] font-bold uppercase">
+              <span className="px-2 py-0.5 rounded bg-[#070D09] text-[#E6F4EA] font-bold uppercase">
                 Pending Approval
               </span>
-              <span className="text-[#6E7180]">• {currentEvaluator.name}</span>
+              <span className="text-[#7A9984]">• {currentEvaluator.name}</span>
             </div>
-            <p className="text-xs text-[#6E7180] max-w-2xl">
+            <p className="text-xs text-[#7A9984] max-w-2xl">
               Registration received on-chain. Awaiting administrator verification before signing voting transactions.
             </p>
           </div>
@@ -500,18 +500,18 @@ export default class Voting extends Component {
       const rep = this.getReputationTier(currentEvaluator.profession, evaluatedCount);
 
       return (
-        <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#D8F3DC] text-[#1B4332] font-bold">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#0B1910] text-[#22FF77] font-bold">
                 Verified Evaluator
               </span>
-              <span className="text-[#5C5952]">• {rep.title} ({rep.weight} Weight)</span>
+              <span className="text-[#7A9984]">• {rep.title} ({rep.weight} Weight)</span>
             </div>
-            <h2 className="text-lg font-bold text-[#12131A] tracking-[-0.02em]">
+            <h2 className="text-lg font-bold text-[#E6F4EA] tracking-[-0.02em]">
               {currentEvaluator.name}
             </h2>
-            <p className="text-xs text-[#5C5952]">
+            <p className="text-xs text-[#7A9984]">
               {isZkMode
                 ? 'ZK-Nullifier blind proof active — your wallet address is shielded.'
                 : 'Standard public address mode — votes signed directly on-chain.'}
@@ -520,8 +520,8 @@ export default class Voting extends Component {
 
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-right">
-              <span className="text-[11px] text-[#5C5952] block">Evaluated Claims</span>
-              <span className="text-xl font-bold text-[#12131A] tabular-nums">
+              <span className="text-[11px] text-[#7A9984] block">Evaluated Claims</span>
+              <span className="text-xl font-bold text-[#E6F4EA] tabular-nums">
                 {evaluatedCount} / {totalCount}
               </span>
             </div>
@@ -530,8 +530,8 @@ export default class Voting extends Component {
               onClick={() => this.setState((prev) => ({ isZkMode: !prev.isZkMode }))}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
                 isZkMode
-                  ? 'bg-[#D8F3DC] text-[#1B4332]'
-                  : 'bg-[#EAE4D9] border border-[#C2B9AA] text-[#12131A] hover:bg-[#2f3241]'
+                  ? 'bg-[#0B1910] text-[#22FF77]'
+                  : 'bg-[#0A120D] border border-[#163320] text-[#E6F4EA] hover:bg-[#2f3241]'
               }`}
             >
               <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -545,9 +545,9 @@ export default class Voting extends Component {
     // Case 3: Session Concluded
     if (isElEnded) {
       return (
-        <div className="bg-[#D1C9BC] border border-[#C2B9AA] text-[#12131A] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C5952]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A9984]">
               Session Concluded
             </span>
             <p className="text-xs text-[#FFFFFF]">
@@ -556,7 +556,7 @@ export default class Voting extends Component {
           </div>
           <Link
             to="/Final_Outcomes"
-            className="bg-[#EAE4D9] hover:bg-[#D1C9BC] text-[#12131A] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors flex-shrink-0"
+            className="bg-[#0A120D] hover:bg-[#070D09] text-[#E6F4EA] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors flex-shrink-0"
           >
             View Final Outcomes
           </Link>
@@ -592,12 +592,12 @@ export default class Voting extends Component {
     return (
       <article
         key={id}
-        className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-6 space-y-4"
+        className="bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-4"
       >
         {/* Metadata Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2 text-[#6E7180]">
-            <span className="font-bold text-[#12131A] tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 text-[#7A9984]">
+            <span className="font-bold text-[#E6F4EA] tabular-nums">
               CLAIM #{String(id).padStart(4, '0')}
             </span>
             <span>•</span>
@@ -611,12 +611,12 @@ export default class Voting extends Component {
           </div>
 
           {hasVotedThis ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D8F3DC] text-[#1B4332] text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0B1910] text-[#22FF77] text-[11px] font-bold">
               <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
               <span>Recorded</span>
             </span>
           ) : (
-            <span className="px-2.5 py-1 rounded-md bg-[#D1C9BC] text-[#6E7180] text-[11px] font-medium">
+            <span className="px-2.5 py-1 rounded-md bg-[#070D09] text-[#7A9984] text-[11px] font-medium">
               Pending Review
             </span>
           )}
@@ -624,7 +624,7 @@ export default class Voting extends Component {
 
         {/* Media Thumbnail (if exists) */}
         {parsed.image && (
-          <div className="max-h-56 overflow-hidden rounded-lg bg-[#DDD7CC] border border-[#C2B9AA] max-w-xl">
+          <div className="max-h-56 overflow-hidden rounded-lg bg-[#040805] border border-[#163320] max-w-xl">
             <img
               src={parsed.image}
               alt="Claim media"
@@ -635,21 +635,21 @@ export default class Voting extends Component {
         )}
 
         {/* Headline */}
-        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#12131A] leading-snug">
+        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#E6F4EA] leading-snug">
           "{headline}"
         </h2>
 
         {/* Body Text Excerpt */}
         {parsed.body && (
-          <p className="max-w-2xl text-xs leading-relaxed text-[#6E7180] line-clamp-3">
+          <p className="max-w-2xl text-xs leading-relaxed text-[#7A9984] line-clamp-3">
             {parsed.body}
           </p>
         )}
 
         {/* Actions & Evidence Inspector */}
-        <div className="pt-2 border-t border-[#C2B9AA] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-2 border-t border-[#163320] flex flex-wrap items-center justify-between gap-3">
           {hasVotedThis ? (
-            <span className="text-xs font-semibold text-[#1B4332]">
+            <span className="text-xs font-semibold text-[#22FF77]">
               Verdict committed to Ethereum state.
             </span>
           ) : (
@@ -658,7 +658,7 @@ export default class Voting extends Component {
                 type="button"
                 onClick={() => this.confirmVote(id, headline, false)}
                 disabled={!canVote || isVoting}
-                className="bg-[#12131A] hover:bg-[#232530] disabled:opacity-40 text-[#FFFFFF] font-bold py-2 px-4 rounded-lg text-xs transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold py-2 px-4 rounded-lg text-xs transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{isVoting ? 'Signing...' : canVote ? 'Verify Authentic' : buttonLabelDisabled}</span>
@@ -668,7 +668,7 @@ export default class Voting extends Component {
                 type="button"
                 onClick={() => this.confirmVote(id, headline, true)}
                 disabled={!canVote || isVoting}
-                className="bg-[#EAE4D9] hover:bg-[#D1C9BC] border-[1.5px] border-[#12131A] disabled:opacity-40 text-[#12131A] font-bold py-2 px-4 rounded-lg text-xs transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] disabled:opacity-40 text-[#E6F4EA] font-bold py-2 px-4 rounded-lg text-xs transition-colors cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>{isVoting ? 'Signing...' : canVote ? 'Flag Misinformation' : buttonLabelDisabled}</span>
@@ -679,7 +679,7 @@ export default class Voting extends Component {
           <button
             type="button"
             onClick={() => this.setState({ viewingNews: { id, ...parsed } })}
-            className="text-xs text-[#6E7180] hover:text-[#12131A] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="text-xs text-[#7A9984] hover:text-[#E6F4EA] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Inspect Evidence</span>
@@ -694,7 +694,7 @@ export default class Voting extends Component {
 
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Synchronizing Verification Feed..." />
         </div>
@@ -719,7 +719,7 @@ export default class Voting extends Component {
     });
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
@@ -732,14 +732,14 @@ export default class Voting extends Component {
           {/* Page Title */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7180]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A9984]">
                 Peer Review Stream
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#12131A] mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#E6F4EA] mt-1">
                 Verification Feed
               </h1>
             </div>
-            <span className="text-xs text-[#6E7180] tabular-nums">
+            <span className="text-xs text-[#7A9984] tabular-nums">
               {newss.length} Published Claims
             </span>
           </div>
@@ -749,15 +749,15 @@ export default class Voting extends Component {
 
           {/* Search & Segmented Filter Bar */}
           {newss.length > 0 && (
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
-              <div className="flex p-1 bg-[#D1C9BC] rounded-lg border border-[#C2B9AA]">
+            <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
+              <div className="flex p-1 bg-[#070D09] rounded-lg border border-[#163320]">
                 <button
                   type="button"
                   onClick={() => this.setState({ activeFilter: 'all' })}
                   className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                     activeFilter === 'all'
-                      ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                      : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                      ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                      : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                   }`}
                 >
                   All ({newss.length})
@@ -767,8 +767,8 @@ export default class Voting extends Component {
                   onClick={() => this.setState({ activeFilter: 'pending' })}
                   className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                     activeFilter === 'pending'
-                      ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                      : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                      ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                      : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                   }`}
                 >
                   Pending ({pendingCount})
@@ -778,8 +778,8 @@ export default class Voting extends Component {
                   onClick={() => this.setState({ activeFilter: 'recorded' })}
                   className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                     activeFilter === 'recorded'
-                      ? 'bg-[#EAE4D9] text-[#12131A] border border-[#C2B9AA]'
-                      : 'text-[#6E7180] hover:text-[#12131A] border border-transparent'
+                      ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
+                      : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
                   }`}
                 >
                   Recorded ({recordedCount})
@@ -787,13 +787,13 @@ export default class Voting extends Component {
               </div>
 
               <div className="relative min-w-[240px]">
-                <Search className="h-3.5 w-3.5 text-[#6E7180] absolute left-3 top-2.5" strokeWidth={1.5} />
+                <Search className="h-3.5 w-3.5 text-[#7A9984] absolute left-3 top-2.5" strokeWidth={1.5} />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => this.setState({ searchQuery: e.target.value })}
                   placeholder="Search headline, source, or ID..."
-                  className="w-full bg-[#EAE4D9] border border-[#C2B9AA] focus:border-[#12131A] text-[#12131A] placeholder-[#6E7180] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
+                  className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] placeholder-[#7A9984] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
                 />
               </div>
             </div>
@@ -801,11 +801,11 @@ export default class Voting extends Component {
 
           {/* Published News Feed */}
           {newss.length === 0 ? (
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+            <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-12 text-center text-[#7A9984] text-xs">
               No claims published on this contract yet. The administrator has not submitted any statements.
             </div>
           ) : filteredNews.length === 0 ? (
-            <div className="bg-[#EAE4D9] border border-[#C2B9AA] rounded-xl p-12 text-center text-[#6E7180] text-xs">
+            <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-12 text-center text-[#7A9984] text-xs">
               No claims matched your current filter or search query.
             </div>
           ) : (

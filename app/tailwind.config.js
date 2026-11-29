@@ -4,23 +4,18 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-        sans: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        canvas: '#DDD7CC',
-        sidebar: '#D1C9BC',
-        hairline: '#C2B9AA',
-        obsidian: {
-          DEFAULT: '#12131A',
-          divider: '#232530',
-          muted: '#8E92A4',
-        },
-        slateLabel: '#6E7180',
-        mint: {
-          bg: '#D8F3DC',
-          text: '#1B4332',
-        },
+        canvas: '#040805',
+        sidebar: '#070D09',
+        surface: '#0A120D',
+        hairline: '#163320',
+        phosphor: '#22FF77',
+        amberTerm: '#F59E0B',
+        sage: '#7A9984',
+        mutedPerm: '#4B6B55',
       },
       letterSpacing: {
         tightTitle: '-0.02em',

@@ -18,6 +18,7 @@ import {
 
 import getWeb3 from '../../getWeb3';
 import ConfirmModal from '../ConfirmModal';
+import { showToast } from '../Toast';
 
 const NavigationAdmin = () => {
   const [showSidebar, setShowSidebar] = useState(window.innerWidth >= 768);
@@ -102,23 +103,23 @@ const NavigationAdmin = () => {
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="md:hidden flex items-center justify-between bg-[#D1C9BC] border-b border-[#C2B9AA] px-4 py-3 fixed top-0 left-0 right-0 z-30 font-mono">
+      <header className="md:hidden flex items-center justify-between bg-[#070D09] border-b border-[#163320] px-4 py-3 fixed top-0 left-0 right-0 z-30 font-mono">
         <button
           onClick={() => setShowSidebar(true)}
-          className="text-[#12131A] p-1.5 rounded-lg hover:bg-[#C2B9AA]/60 focus:outline-none"
+          className="text-[#E6F4EA] p-1.5 rounded-lg hover:bg-[#163320]/60 focus:outline-none"
           aria-label="Open Navigation"
         >
           <Menu className="h-4 w-4" strokeWidth={1.5} />
         </button>
         <div className="flex items-center gap-2">
-          <img src="/logo.png" alt="FactVerify" className="h-5 w-5 rounded object-contain" />
-          <span className="text-xs font-bold text-[#12131A] tracking-tight">
+          <img src="/logo.png" alt="FactVerify" className="h-5 w-5 rounded object-contain crt-logo" />
+          <span className="text-xs font-bold text-[#E6F4EA] tracking-tight">
             FactVerify // Admin
           </span>
         </div>
         <button
           onClick={handleLogout}
-          className="text-[11px] bg-[#12131A] text-[#FFFFFF] px-2.5 py-1 rounded-lg font-medium cursor-pointer"
+          className="text-[11px] bg-[#22FF77] text-[#040805] px-2.5 py-1 rounded-lg font-medium cursor-pointer"
         >
           Exit
         </button>
@@ -127,37 +128,37 @@ const NavigationAdmin = () => {
       {/* Dimmed Backdrop for Mobile Drawer */}
       {showSidebar && (
         <div
-          className="fixed inset-0 bg-[#12131A]/40 z-40 md:hidden"
+          className="fixed inset-0 bg-[#040805]/75 z-40 md:hidden"
           onClick={() => setShowSidebar(false)}
         />
       )}
 
       {/* Fixed 240px Left Vertical Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-60 bg-[#D1C9BC] border-r border-[#C2B9AA] text-[#12131A] z-50 transform transition-transform duration-200 ease-out md:translate-x-0 ${
+        className={`fixed top-0 left-0 h-full w-60 bg-[#070D09] border-r border-[#163320] text-[#E6F4EA] z-50 transform transition-transform duration-200 ease-out md:translate-x-0 ${
           showSidebar ? 'translate-x-0' : '-translate-x-full'
         } flex flex-col font-mono select-none`}
       >
         {/* Brand Header */}
-        <div className="px-5 py-5 border-b border-[#C2B9AA] flex items-center justify-between">
+        <div className="px-5 py-5 border-b border-[#163320] flex items-center justify-between">
           <Link to="/" onClick={handleNavClick} className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt="FactVerify Logo"
-              className="h-8 w-8 object-contain flex-shrink-0"
+              className="h-8 w-8 object-contain flex-shrink-0 crt-logo"
             />
             <div>
-              <div className="text-sm font-bold tracking-tight text-[#12131A] leading-none">
+              <div className="text-sm font-bold tracking-tight text-[#E6F4EA] leading-none">
                 FactVerify
               </div>
-              <div className="text-[10px] text-[#6E7180] tracking-widest uppercase mt-1 font-medium leading-none">
+              <div className="text-[10px] text-[#7A9984] tracking-widest uppercase mt-1 font-medium leading-none">
                 ADMIN • L1
               </div>
             </div>
           </Link>
           <button
             onClick={() => setShowSidebar(false)}
-            className="md:hidden text-[#6E7180] hover:text-[#12131A] p-1"
+            className="md:hidden text-[#7A9984] hover:text-[#E6F4EA] p-1"
             aria-label="Close Navigation"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
@@ -166,7 +167,7 @@ const NavigationAdmin = () => {
 
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-          <div className="px-2.5 pb-2 text-[10px] font-semibold uppercase tracking-widest text-[#6E7180]">
+          <div className="px-2.5 pb-2 text-[10px] font-semibold uppercase tracking-widest text-[#7A9984]">
             Administration
           </div>
 
@@ -180,13 +181,13 @@ const NavigationAdmin = () => {
                 onClick={handleNavClick}
                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs transition-colors ${
                   isActive
-                    ? 'bg-[#EAE4D9] text-[#12131A] font-semibold border border-[#C2B9AA]'
-                    : 'text-[#6E7180] hover:text-[#12131A] hover:bg-[#C2B9AA]/50 font-medium border border-transparent'
+                    ? 'bg-[#0A120D] text-[#E6F4EA] font-semibold border border-[#163320]'
+                    : 'text-[#7A9984] hover:text-[#E6F4EA] hover:bg-[#163320]/50 font-medium border border-transparent'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 flex-shrink-0 ${
-                    isActive ? 'text-[#12131A]' : 'text-[#6E7180]'
+                    isActive ? 'text-[#E6F4EA]' : 'text-[#7A9984]'
                   }`}
                   strokeWidth={1.5}
                 />
@@ -197,10 +198,10 @@ const NavigationAdmin = () => {
         </nav>
 
         {/* Bottom Anchored Wallet, Socials & Exit */}
-        <div className="p-4 border-t border-[#C2B9AA] space-y-3">
+        <div className="p-4 border-t border-[#163320] space-y-3">
           <div
             onClick={copyAddress}
-            className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#EAE4D9] border border-[#C2B9AA] text-[11px] text-[#12131A] cursor-pointer hover:border-[#12131A]/40 transition-colors"
+            className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#0A120D] border border-[#163320] text-[11px] text-[#E6F4EA] cursor-pointer hover:border-[#22FF77]/50 transition-colors"
             title="Click to copy full address"
           >
             <span className="truncate mr-2 font-medium tabular-nums">
@@ -209,49 +210,67 @@ const NavigationAdmin = () => {
                 : 'Connecting...'}
             </span>
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-[#1B4332] flex-shrink-0" strokeWidth={1.75} />
+              <Check className="h-3.5 w-3.5 text-[#22FF77] flex-shrink-0" strokeWidth={1.75} />
             ) : (
-              <Copy className="h-3.5 w-3.5 text-[#6E7180] flex-shrink-0" strokeWidth={1.5} />
+              <Copy className="h-3.5 w-3.5 text-[#7A9984] flex-shrink-0" strokeWidth={1.5} />
             )}
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full bg-[#22FF77] hover:bg-[#3DFF88] text-[#040805] py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Exit Console</span>
           </button>
 
           {/* Anchored Protocol / Social Links */}
-          <div className="pt-1 flex items-center justify-between text-[11px] text-[#6E7180] px-1">
+          <div className="pt-1 flex items-center justify-between text-[11px] text-[#7A9984] px-1">
             <a
-              href="https://github.com"
+              href="https://github.com/Ramakrishna61505/blockchain-mis-info"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#12131A] flex items-center gap-1 transition-colors"
+              className="hover:text-[#22FF77] flex items-center gap-1 transition-colors"
               title="GitHub Repository"
             >
               <Github className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Repo</span>
             </a>
-            <span className="text-[#C2B9AA]">|</span>
+            <span className="text-[#163320]">|</span>
             <a
               href="https://ipfs.io"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[#12131A] flex items-center gap-1 transition-colors"
+              className="hover:text-[#22FF77] flex items-center gap-1 transition-colors"
               title="IPFS Network"
             >
               <Database className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>IPFS</span>
             </a>
-            <span className="text-[#C2B9AA]">|</span>
-            <span className="flex items-center gap-1 text-[#6E7180]" title="Ganache RPC 7545">
+            <span className="text-[#163320]">|</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await fetch('http://127.0.0.1:7545', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_blockNumber', params: [], id: 1 }),
+                  });
+                  const data = await res.json();
+                  const blockNum = data?.result ? parseInt(data.result, 16) : 0;
+                  showToast(`Ethereum L1 (Ganache 7545) Online • Block #${blockNum}`);
+                } catch {
+                  showToast('Ethereum L1 (Ganache 7545) Offline — Start Ganache GUI', 'info');
+                }
+              }}
+              className="hover:text-[#22FF77] flex items-center gap-1 text-[#7A9984] transition-colors cursor-pointer"
+              title="Check Ethereum L1 (Ganache RPC 7545)"
+            >
               <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>L1</span>
-            </span>
+            </button>
           </div>
         </div>
       </aside>

@@ -20,7 +20,8 @@ import './App.css';
 export default class App extends Component {
   render() {
     return (
-      <div className="App">
+      <div className="App relative min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+        <div className="crt-scanlines fixed inset-0 z-30 no-print" aria-hidden="true" />
         <Router>
           <RouteProgress />
           <PageTransition>
@@ -47,19 +48,21 @@ export default class App extends Component {
 class NotFound extends Component {
   render() {
     return (
-      <div className="min-h-screen bg-[#DDD7CC] text-[#12131A] font-mono flex flex-col items-center justify-center p-6 space-y-4">
-        <span className="px-2.5 py-1 rounded-md bg-[#12131A] text-[#FFFFFF] text-[11px] font-bold uppercase tracking-wider">
-          Error 404
+      <div className="min-h-screen bg-[#040805] text-[#E6F4EA] font-mono flex flex-col items-center justify-center p-6 space-y-4">
+        <span className="px-2.5 py-1 rounded bg-[#0B1910] border border-[#784F0A] text-[#F59E0B] text-[11px] font-bold uppercase tracking-wider">
+          ERR_404 // ROUTE_NOT_FOUND
         </span>
-        <h1 className="text-3xl font-bold tracking-[-0.02em] text-[#12131A]">Page Not Found</h1>
-        <p className="text-[#6E7180] text-xs">
-          The page you are looking for does not exist.
+        <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA] crt-hero-glow">
+          Page Not Found
+        </h1>
+        <p className="text-[#7A9984] text-xs">
+          The requested terminal route does not exist in this node.
         </p>
         <Link
           to="/"
-          className="bg-[#12131A] hover:bg-[#232530] text-[#FFFFFF] font-bold py-2.5 px-5 rounded-lg transition-colors text-xs"
+          className="crt-btn-primary py-2.5 px-5 rounded-md transition-all text-xs"
         >
-          Return to FactVerify Gateway
+          → Return to FactVerify Gateway
         </Link>
       </div>
     );
