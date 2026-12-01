@@ -429,7 +429,7 @@ export default class AddNews extends Component {
   render() {
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
           {this.state.isAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Loading Claim Publisher..." />
         </div>
@@ -449,7 +449,7 @@ export default class AddNews extends Component {
       this.state;
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
         <NavbarAdmin />
 
         <TopHeader
@@ -462,10 +462,10 @@ export default class AddNews extends Component {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A9984]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Evidence Ingestion
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#E6F4EA] mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
                 Publish News & Claims
               </h1>
             </div>
@@ -473,7 +473,7 @@ export default class AddNews extends Component {
               <button
                 type="button"
                 onClick={this.checkNlpHealth}
-                className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+                className="bg-[#0B0B0B] hover:bg-[#1C1D18] border-[1.5px] border-[#B5C200] text-[#F2F2F2] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
               >
                 Re-check NLP API
               </button>
@@ -483,16 +483,16 @@ export default class AddNews extends Component {
           {/* Two-Column Asymmetric Dashboard Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column: Primary White Interactive Ingestion Card */}
-            <div className="lg:col-span-7 bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-5">
+            <div className="lg:col-span-7 bg-[#0B0B0B] border border-[#222222] rounded-xl p-6 space-y-5">
               {/* Segmented Tab Bar */}
-              <div className="flex p-1 bg-[#070D09] rounded-lg border border-[#163320] text-xs">
+              <div className="flex p-1 bg-[#1C1D18] rounded-lg border border-[#222222] text-xs">
                 <button
                   type="button"
                   onClick={() => this.setState({ activeTab: "text", extractError: null })}
                   className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     activeTab === "text"
-                      ? "bg-[#0A120D] text-[#E6F4EA] border border-[#163320]"
-                      : "text-[#7A9984] hover:text-[#E6F4EA] border border-transparent"
+                      ? "bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]"
+                      : "text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent"
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -503,8 +503,8 @@ export default class AddNews extends Component {
                   onClick={() => this.setState({ activeTab: "url", extractError: null })}
                   className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     activeTab === "url"
-                      ? "bg-[#0A120D] text-[#E6F4EA] border border-[#163320]"
-                      : "text-[#7A9984] hover:text-[#E6F4EA] border border-transparent"
+                      ? "bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]"
+                      : "text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent"
                   }`}
                 >
                   <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -515,8 +515,8 @@ export default class AddNews extends Component {
                   onClick={() => this.setState({ activeTab: "file", extractError: null })}
                   className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     activeTab === "file"
-                      ? "bg-[#0A120D] text-[#E6F4EA] border border-[#163320]"
-                      : "text-[#7A9984] hover:text-[#E6F4EA] border border-transparent"
+                      ? "bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]"
+                      : "text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent"
                   }`}
                 >
                   <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -526,7 +526,7 @@ export default class AddNews extends Component {
 
               {/* Error Message */}
               {extractError && (
-                <div className="p-3 rounded-lg bg-[#070D09] border border-[#22FF77] text-xs text-[#E6F4EA] font-medium">
+                <div className="p-3 rounded-lg bg-[#1C1D18] border border-[#B5C200] text-xs text-[#F2F2F2] font-medium">
                   Error: {extractError}
                 </div>
               )}
@@ -535,11 +535,11 @@ export default class AddNews extends Component {
               {activeTab === "text" && (
                 <form onSubmit={this.handleTextSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                    <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                       Headline / News Statement *
                     </label>
                     <textarea
-                      className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] p-3 rounded-lg text-xs leading-relaxed outline-none transition-colors"
+                      className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] p-3 rounded-lg text-xs leading-relaxed outline-none transition-colors"
                       rows="4"
                       placeholder="e.g. World Health Organization confirmed updated guidance on health protocols..."
                       value={this.state.textInput}
@@ -549,7 +549,7 @@ export default class AddNews extends Component {
                   <button
                     type="submit"
                     disabled={this.state.textInput.trim().length < 5 || isExtracting}
-                    className="w-full bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                    className="w-full bg-[#B5C200] hover:bg-[#C7D600] disabled:opacity-40 text-[#111111] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                   >
                     {isExtracting ? "Analyzing Statement..." : "Preview & Verify Claim"}
                   </button>
@@ -560,24 +560,24 @@ export default class AddNews extends Component {
               {activeTab === "url" && (
                 <form onSubmit={this.handleUrlExtract} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                    <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                       Article URL *
                     </label>
                     <input
                       type="url"
-                      className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] p-3 rounded-lg text-xs outline-none transition-colors"
+                      className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] p-3 rounded-lg text-xs outline-none transition-colors"
                       placeholder="https://www.reuters.com/world/..."
                       value={this.state.urlInput}
                       onChange={(e) => this.setState({ urlInput: e.target.value })}
                     />
-                    <span className="text-[11px] text-[#7A9984] mt-1.5 block">
+                    <span className="text-[11px] text-[#9A9B94] mt-1.5 block">
                       FastAPI microservice fetches DOM, extracts headline, body text, and featured media.
                     </span>
                   </div>
                   <button
                     type="submit"
                     disabled={this.state.urlInput.trim().length < 8 || isExtracting}
-                    className="w-full bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                    className="w-full bg-[#B5C200] hover:bg-[#C7D600] disabled:opacity-40 text-[#111111] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                   >
                     {isExtracting ? "Extracting Content & Media..." : "Fetch & Auto-Detect"}
                   </button>
@@ -588,12 +588,12 @@ export default class AddNews extends Component {
               {activeTab === "file" && (
                 <form onSubmit={this.handleFileExtract} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                    <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                       Upload Document (.PDF, .DOCX, .TXT) *
                     </label>
                     <div
                       onClick={() => this.fileInputRef.current && this.fileInputRef.current.click()}
-                      className="bg-[#040805] hover:bg-[#070D09] border border-dashed border-[#163320] hover:border-[#22FF77] p-8 rounded-xl text-center cursor-pointer transition-colors"
+                      className="bg-[#111111] hover:bg-[#1C1D18] border border-dashed border-[#222222] hover:border-[#B5C200] p-8 rounded-xl text-center cursor-pointer transition-colors"
                     >
                       <input
                         ref={this.fileInputRef}
@@ -602,10 +602,10 @@ export default class AddNews extends Component {
                         onChange={this.handleFileChange}
                         className="hidden"
                       />
-                      <p className="text-xs font-bold text-[#E6F4EA]">
+                      <p className="text-xs font-bold text-[#F2F2F2]">
                         {this.state.selectedFile ? this.state.selectedFile.name : "Click to select or drop document"}
                       </p>
-                      <p className="text-[11px] text-[#7A9984] mt-1">
+                      <p className="text-[11px] text-[#9A9B94] mt-1">
                         PDF, DOCX, TXT. Embedded figures extracted and pinned to IPFS.
                       </p>
                     </div>
@@ -613,7 +613,7 @@ export default class AddNews extends Component {
                   <button
                     type="submit"
                     disabled={!this.state.selectedFile || isExtracting}
-                    className="w-full bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                    className="w-full bg-[#B5C200] hover:bg-[#C7D600] disabled:opacity-40 text-[#111111] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                   >
                     {isExtracting ? "Scanning Document & Media..." : "Extract Document & Preview"}
                   </button>
@@ -621,14 +621,14 @@ export default class AddNews extends Component {
               )}
 
               {/* Key-Value Summary Footer */}
-              <div className="border-t border-[#163320] pt-4 space-y-2 text-xs">
+              <div className="border-t border-[#222222] pt-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#7A9984]">Commit Target</span>
-                  <span className="font-bold text-[#E6F4EA]">Ethereum L1 + IPFS</span>
+                  <span className="text-[#9A9B94]">Commit Target</span>
+                  <span className="font-bold text-[#F2F2F2]">Ethereum L1 + IPFS</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#7A9984]">NLP Pre-Scan</span>
-                  <span className="font-bold text-[#E6F4EA] tabular-nums">
+                  <span className="text-[#9A9B94]">NLP Pre-Scan</span>
+                  <span className="font-bold text-[#F2F2F2] tabular-nums">
                     {this.state.nlpServerOnline ? "Enabled (Port 5000)" : "Offline"}
                   </span>
                 </div>
@@ -636,42 +636,42 @@ export default class AddNews extends Component {
             </div>
 
             {/* Right Column: Unified Obsidian Stats Stack */}
-            <div className="lg:col-span-5 bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 divide-y divide-[#163320]">
+            <div className="lg:col-span-5 bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] rounded-xl p-6 divide-y divide-[#222222]">
               <div className="pb-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Published Claims</span>
-                  <div className="text-2xl font-bold text-[#E6F4EA] tabular-nums">
+                  <span className="text-xs text-[#9A9B94] block">Published Claims</span>
+                  <div className="text-2xl font-bold text-[#F2F2F2] tabular-nums">
                     {this.state.newss.length}
                   </div>
-                  <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#0B1910] text-[#22FF77]">
+                  <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#1C1D18] text-[#B5C200]">
                     On-Chain Registry
                   </span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0B1910] text-[#22FF77] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#1C1D18] text-[#B5C200] flex items-center justify-center">
                   <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
                 </div>
               </div>
 
               <div className="py-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Extractor Microservice</span>
-                  <div className="text-xl font-bold text-[#E6F4EA] tabular-nums">
+                  <span className="text-xs text-[#9A9B94] block">Extractor Microservice</span>
+                  <div className="text-xl font-bold text-[#F2F2F2] tabular-nums">
                     {this.state.nlpServerOnline ? "ONLINE" : "OFFLINE"}
                   </div>
-                  <span className="text-[11px] text-[#7A9984]">FastAPI Port 5000</span>
+                  <span className="text-[11px] text-[#9A9B94]">FastAPI Port 5000</span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                   <Cpu className="h-5 w-5" strokeWidth={1.5} />
                 </div>
               </div>
 
               <div className="pt-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Evidence Storage</span>
-                  <div className="text-xl font-bold text-[#E6F4EA]">IPFS Pinning</div>
-                  <span className="text-[11px] text-[#7A9984]">Content-addressed CIDs</span>
+                  <span className="text-xs text-[#9A9B94] block">Evidence Storage</span>
+                  <div className="text-xl font-bold text-[#F2F2F2]">IPFS Pinning</div>
+                  <span className="text-[11px] text-[#9A9B94]">Content-addressed CIDs</span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                   <Database className="h-5 w-5" strokeWidth={1.5} />
                 </div>
               </div>
@@ -681,16 +681,16 @@ export default class AddNews extends Component {
           {/* Published Claims List */}
           <section className="space-y-4 pt-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold tracking-[-0.02em] text-[#E6F4EA]">
+              <h2 className="text-base font-bold tracking-[-0.02em] text-[#F2F2F2]">
                 Published Claims on Blockchain
               </h2>
-              <span className="text-xs text-[#7A9984] tabular-nums">
+              <span className="text-xs text-[#9A9B94] tabular-nums">
                 Total: {this.state.newss.length}
               </span>
             </div>
 
             {this.state.newss.length === 0 ? (
-              <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-10 text-center text-[#7A9984] text-xs">
+              <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-10 text-center text-[#9A9B94] text-xs">
                 No claims published yet on this contract.
               </div>
             ) : (
@@ -698,11 +698,11 @@ export default class AddNews extends Component {
                 {this.state.newss.map((n) => (
                   <article
                     key={n.id}
-                    className="bg-[#0A120D] border border-[#163320] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#7A9984]">
-                        <span className="font-bold text-[#E6F4EA] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#9A9B94]">
+                        <span className="font-bold text-[#F2F2F2] tabular-nums">
                           CLAIM #{String(n.id).padStart(4, '0')}
                         </span>
                         <span>•</span>
@@ -713,12 +713,12 @@ export default class AddNews extends Component {
                         </span>
                       </div>
 
-                      <h3 className="text-sm font-bold text-[#E6F4EA] tracking-[-0.02em]">
+                      <h3 className="text-sm font-bold text-[#F2F2F2] tracking-[-0.02em]">
                         {n.parsed.headline}
                       </h3>
 
                       {n.parsed.body && (
-                        <p className="max-w-2xl text-xs text-[#7A9984] line-clamp-2">
+                        <p className="max-w-2xl text-xs text-[#9A9B94] line-clamp-2">
                           {n.parsed.body}
                         </p>
                       )}
@@ -727,7 +727,7 @@ export default class AddNews extends Component {
                     <button
                       type="button"
                       onClick={() => this.setState({ viewingNews: { id: n.id, ...n.parsed } })}
-                      className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex-shrink-0"
+                      className="bg-[#0B0B0B] hover:bg-[#1C1D18] border-[1.5px] border-[#B5C200] text-[#F2F2F2] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer flex-shrink-0"
                     >
                       Inspect Evidence
                     </button>
@@ -742,21 +742,21 @@ export default class AddNews extends Component {
         {/* PRE-DEPLOYMENT CONFIRMATION & VERIFICATION MODAL */}
         {/* ----------------------------------------------------------- */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040805]/80 font-mono">
-            <div className="bg-[#0A120D] border border-[#163320] rounded-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/85 font-mono">
+            <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
               {/* Modal Title */}
-              <div className="border-b border-[#163320] pb-3 flex items-center justify-between text-xs">
+              <div className="border-b border-[#222222] pb-3 flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[10px] text-[#7A9984] uppercase tracking-widest font-bold">
+                  <span className="text-[10px] text-[#9A9B94] uppercase tracking-widest font-bold">
                     Pre-Deployment Verification
                   </span>
-                  <h3 className="text-base font-bold text-[#E6F4EA] mt-0.5 tracking-[-0.02em]">
+                  <h3 className="text-base font-bold text-[#F2F2F2] mt-0.5 tracking-[-0.02em]">
                     Confirm Evidence Before Blockchain Commit
                   </h3>
                 </div>
                 <button
                   onClick={() => this.setState({ showConfirmModal: false })}
-                  className="text-[#7A9984] hover:text-[#E6F4EA] text-sm font-bold p-1 cursor-pointer"
+                  className="text-[#9A9B94] hover:text-[#F2F2F2] text-sm font-bold p-1 cursor-pointer"
                 >
                   ✕
                 </button>
@@ -765,10 +765,10 @@ export default class AddNews extends Component {
               {/* Detected Image Preview */}
               {previewData.image && (
                 <div>
-                  <label className="text-xs font-medium text-[#7A9984] block mb-1.5">
+                  <label className="text-xs font-medium text-[#9A9B94] block mb-1.5">
                     Detected Media
                   </label>
-                  <div className="bg-[#040805] border border-[#163320] p-2 rounded-lg max-h-48 flex items-center justify-center">
+                  <div className="bg-[#111111] border border-[#222222] p-2 rounded-lg max-h-48 flex items-center justify-center">
                     <img
                       src={previewData.image}
                       alt="Detected content"
@@ -780,11 +780,11 @@ export default class AddNews extends Component {
 
               {/* Editable Headline */}
               <div>
-                <label className="text-xs font-medium text-[#7A9984] block mb-1.5">
+                <label className="text-xs font-medium text-[#9A9B94] block mb-1.5">
                   Headline to publish on Ethereum (Editable)
                 </label>
                 <textarea
-                  className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] rounded-lg p-3 text-[#E6F4EA] text-xs font-bold outline-none transition-colors"
+                  className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] rounded-lg p-3 text-[#F2F2F2] text-xs font-bold outline-none transition-colors"
                   rows="2"
                   value={previewData.headline}
                   onChange={(e) =>
@@ -797,23 +797,23 @@ export default class AddNews extends Component {
 
               {/* Source Tag */}
               {previewData.source && (
-                <div className="text-xs text-[#7A9984]">
-                  Origin: <span className="text-[#E6F4EA] font-bold">{previewData.source}</span>
+                <div className="text-xs text-[#9A9B94]">
+                  Origin: <span className="text-[#F2F2F2] font-bold">{previewData.source}</span>
                 </div>
               )}
 
               {/* Full Extracted Text & Content Preview */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-[#7A9984]">
+                  <label className="text-xs font-medium text-[#9A9B94]">
                     Full Extracted Text
                   </label>
-                  <span className="text-[11px] text-[#7A9984] tabular-nums">
+                  <span className="text-[11px] text-[#9A9B94] tabular-nums">
                     {(previewData.body || previewData.headline).length} chars
                   </span>
                 </div>
                 <textarea
-                  className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] rounded-lg p-3 text-[#E6F4EA] text-xs leading-relaxed max-h-40 overflow-y-auto outline-none transition-colors"
+                  className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] rounded-lg p-3 text-[#F2F2F2] text-xs leading-relaxed max-h-40 overflow-y-auto outline-none transition-colors"
                   rows="4"
                   value={previewData.body || previewData.headline}
                   onChange={(e) =>
@@ -827,16 +827,16 @@ export default class AddNews extends Component {
 
               {/* Live AI Pre-Scan Report */}
               {previewData.aiAnalysis && (
-                <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] p-4 rounded-xl text-xs space-y-2">
+                <div className="bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] p-4 rounded-xl text-xs space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A9984] uppercase tracking-wider text-[10px] font-bold">
+                    <span className="text-[#9A9B94] uppercase tracking-wider text-[10px] font-bold">
                       AI Linguistic Assessment (NLP)
                     </span>
                     <span
                       className={`font-bold px-2.5 py-0.5 rounded-md tabular-nums ${
                         previewData.aiAnalysis.prediction === "Authentic"
-                          ? "bg-[#0B1910] text-[#22FF77]"
-                          : "bg-[#0A120D] border border-[#163320] text-[#E6F4EA]"
+                          ? "bg-[#1C1D18] text-[#B5C200]"
+                          : "bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2]"
                       }`}
                     >
                       {previewData.aiAnalysis.prediction} (
@@ -849,7 +849,7 @@ export default class AddNews extends Component {
 
                   {previewData.aiAnalysis.credibility_flags &&
                     previewData.aiAnalysis.credibility_flags.length > 0 && (
-                      <div className="text-[#7A9984] text-[11px]">
+                      <div className="text-[#9A9B94] text-[11px]">
                         Flags: {previewData.aiAnalysis.credibility_flags.join(" • ")}
                       </div>
                     )}
@@ -857,7 +857,7 @@ export default class AddNews extends Component {
                   {previewData.aiAnalysis.keywords && previewData.aiAnalysis.keywords.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {previewData.aiAnalysis.keywords.map((kw, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded bg-[#0A120D] border border-[#163320] text-[#E6F4EA] text-[10px]">
+                        <span key={i} className="px-2 py-0.5 rounded bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] text-[10px]">
                           #{kw}
                         </span>
                       ))}
@@ -867,11 +867,11 @@ export default class AddNews extends Component {
               )}
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-[#163320]">
+              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-[#222222]">
                 <button
                   type="button"
                   onClick={() => this.setState({ showConfirmModal: false })}
-                  className="w-full sm:w-auto bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full sm:w-auto bg-[#0B0B0B] hover:bg-[#1C1D18] border-[1.5px] border-[#B5C200] text-[#F2F2F2] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                 >
                   Cancel / Edit
                 </button>
@@ -879,7 +879,7 @@ export default class AddNews extends Component {
                   type="button"
                   onClick={this.confirmAndSignTransaction}
                   disabled={isSigningTx}
-                  className="w-full sm:w-auto bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
+                  className="w-full sm:w-auto bg-[#B5C200] hover:bg-[#C7D600] disabled:opacity-40 text-[#111111] font-bold px-5 py-2 rounded-lg text-xs transition-colors cursor-pointer"
                 >
                   {isSigningTx ? "Signing on MetaMask..." : "Confirm & Sign on MetaMask"}
                 </button>

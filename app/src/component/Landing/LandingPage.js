@@ -1,19 +1,16 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight,
+  ArrowRight,
   ShieldCheck,
   Cpu,
   Blocks,
-  FileText,
   QrCode,
-  EyeOff,
   CheckCircle2,
   AlertTriangle,
   Scale,
   Lock,
   Layers,
-  Terminal,
 } from 'lucide-react';
 
 const SAMPLE_CLAIMS = [
@@ -23,7 +20,6 @@ const SAMPLE_CLAIMS = [
     title: 'Grid Storage Deployment Exceeds 42 GW Across Regional Interconnects',
     source: 'reuters-energy-archive.pdf',
     cid: 'QmX7b9...4e8F2a',
-    perms: '-rw-r--r--',
     humanScore: 92,
     humanVotes: '23 Authentic · 2 Misinfo',
     nlpScore: 88,
@@ -37,7 +33,6 @@ const SAMPLE_CLAIMS = [
     title: 'Central Clearinghouse Suspends All Cross-Border Settlement Rails',
     source: 'https://anon-wire.example/flash-99',
     cid: 'QmR3k1...9aC71d',
-    perms: '-r--r--r--',
     humanScore: 14,
     humanVotes: '3 Authentic · 19 Misinfo',
     nlpScore: 18,
@@ -51,7 +46,6 @@ const SAMPLE_CLAIMS = [
     title: 'Phase-II Trial Reports 31% Biomarker Reduction in Small Cohort',
     source: 'med-preprint-v2.docx',
     cid: 'QmP9d4...2bE50c',
-    perms: '-rw-r-----',
     humanScore: 54,
     humanVotes: '13 Authentic · 11 Misinfo',
     nlpScore: 58,
@@ -63,52 +57,55 @@ const SAMPLE_CLAIMS = [
 
 const PIPELINE_STAGES = [
   {
-    icon: FileText,
-    repo: 'ingestion/ipfs-pin/',
-    perms: '-rw-r--r--',
-    stars: '★ 100',
-    title: 'Multi-Source Ingestion',
+    eyebrow: '01 / INGESTION',
+    title: 'Multi-Source Claim Parsing',
     summary:
-      'Parse raw claims, web URLs, or PDF, DOCX, and TXT documents. Payloads anchor to deterministic IPFS identifiers.',
-    pills: ['BeautifulSoup', 'pypdf', 'IPFS CID'],
+      'Extract raw claims, web URLs, or PDF/DOCX/TXT files and anchor payloads to deterministic IPFS CIDs.',
+    connector: 'INGEST',
+    active: false,
   },
   {
-    icon: Cpu,
-    repo: 'nlp/fastapi-xai/',
-    perms: '-rwxr-xr-x',
-    stars: '★ 50%',
+    eyebrow: '02 / INFERENCE',
     title: 'Offline Transformer NLP',
     summary:
-      'Local FastAPI inference evaluates linguistic credibility, framing bias, and XAI heuristics with zero external leakage.',
-    pills: ['FastAPI:5000', 'Transformer', 'SGD partial_fit'],
+      'Local FastAPI inference computes credibility confidence and XAI linguistic risk heuristics on port 5000.',
+    connector: 'INFER',
+    active: false,
   },
   {
-    icon: EyeOff,
-    repo: 'zk/nullifier-shield/',
-    perms: '-rw-------',
-    stars: '★ ZK',
-    title: 'ZK-Shielded Consensus',
+    eyebrow: '03 / CONSENSUS',
+    title: 'ZK-Shielded L1 Voting',
     summary:
       'Accredited evaluators cast per-article votes via MetaMask with optional zero-knowledge nullifiers.',
-    pills: ['Ganache:7545', 'Chain 5777', 'MetaMask'],
+    connector: 'SETTLE',
+    active: false,
   },
   {
-    icon: QrCode,
-    repo: 'audit/qr-cert/',
-    perms: '-r--r--r--',
-    stars: '★ A4',
-    title: 'Final Settlement & QR Proof',
+    eyebrow: '04 / SETTLEMENT',
+    title: '50/50 Verdict & Audit PDF',
     summary:
-      'Smart contract settles the 50/50 hybrid verdict and mints a printable A4 cryptographic certificate with QR verification.',
-    pills: ['Solidity 0.5.16', 'QRCodeSVG', 'Immutable'],
+      'Smart contract finalizes the hybrid verdict and mints a printable A4 audit report with QR proof.',
+    connector: null,
+    active: true,
   },
 ];
 
-const PROTOCOL_METRICS = [
-  { label: 'On-Chain Human Evaluator Weight', pct: 50 },
-  { label: 'Offline Transformer NLP Weight', pct: 50 },
-  { label: 'Deterministic IPFS Content Anchoring', pct: 100 },
-  { label: 'Per-Article Double-Vote Prevention', pct: 100 },
+const PROTOCOL_SPECS = [
+  {
+    label: 'HYBRID FORMULA',
+    title: '0.50 × L1 + 0.50 × NLP',
+    desc: 'Balances decentralized human accountability with deterministic transformer scoring.',
+  },
+  {
+    label: 'PRIVACY LAYER',
+    title: 'ZK-Nullifier Mode',
+    desc: 'Prevents wallet correlation during contentious rounds while enforcing single-vote uniqueness.',
+  },
+  {
+    label: 'EVIDENCE INTEGRITY',
+    title: 'IPFS + SHA-256 Audit',
+    desc: 'Every claim body and uploaded artifact is hash-addressed and notarized on Ganache L1 (5777).',
+  },
 ];
 
 export default function LandingPage() {
@@ -118,582 +115,455 @@ export default function LandingPage() {
 
   const verdictBadgeClass =
     activeClaim.verdictTone === 'verified'
-      ? 'bg-[#22FF77]/10 text-[#22FF77] border-[#22FF77]/40'
+      ? 'bg-[#B5C200] text-[#111111]'
       : activeClaim.verdictTone === 'misinfo'
-      ? 'bg-[#EF4444]/10 text-[#FCA5A5] border-[#EF4444]/40'
-      : 'bg-[#F59E0B]/10 text-[#F59E0B] border-[#784F0A]';
+        ? 'bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/40'
+        : 'bg-[#7E8700]/25 text-[#F2F2F2] border border-[#7E8700]';
 
   return (
-    <div className="relative min-h-screen bg-[#040805] text-[#E6F4EA] font-mono selection:bg-[#22FF77] selection:text-[#040805]">
-      {/* Non-interactive CRT Scanline Overlay */}
-      <div className="crt-scanlines fixed inset-0 z-50" aria-hidden="true" />
-
-      {/* Window Chrome Header */}
-      <header className="sticky top-0 z-40 bg-[#070D09]/95 backdrop-blur-sm border-b border-[#163320]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Left: Traffic lights + logo + shell prompt */}
+    <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-mono selection:bg-[#B5C200] selection:text-[#111111]">
+      {/* Sticky Obsidian Header */}
+      <header className="sticky top-0 z-40 bg-[#111111]/90 backdrop-blur-md border-b border-white/[0.08]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 shrink-0 group">
-            <div className="hidden sm:flex items-center gap-1.5 mr-1" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]" />
-            </div>
             <img
               src="/logo.png"
               alt="FactVerify Logo"
-              className="h-8 w-8 object-contain crt-logo transition-transform duration-200 group-hover:scale-105"
+              className="h-8 w-8 object-contain obsidian-logo transition-transform duration-200 group-hover:scale-105"
             />
-            <div className="text-xs sm:text-sm font-bold tracking-tight">
-              <span className="text-[#22FF77]">factverify@l1</span>
-              <span className="text-[#4B6B55]">:</span>
-              <span className="text-[#E6F4EA]"> ~/consensus</span>
+            <div className="leading-tight">
+              <span className="block text-sm font-display font-medium tracking-[-0.02em] text-[#F2F2F2]">
+                FactVerify
+              </span>
+              <span className="block text-[10px] tracking-[0.1em] uppercase text-[#6B6C66]">
+                L1:5777 • NLP:5000
+              </span>
             </div>
           </Link>
 
-          {/* Right: Unix paths + status badge + CTAs */}
-          <div className="flex items-center gap-3 sm:gap-5">
-            <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-[#7A9984]">
-              <a href="#architecture" className="hover:text-[#22FF77] transition-colors">
-                ~/architecture
-              </a>
-              <a href="#workflow" className="hover:text-[#22FF77] transition-colors">
-                ~/pipeline
-              </a>
-              <a href="#certificates" className="hover:text-[#22FF77] transition-colors">
-                ~/certificates
-              </a>
-              <a href="#portals" className="hover:text-[#22FF77] transition-colors">
-                ~/portals
-              </a>
-            </nav>
+          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#9A9B94]">
+            <a href="#pipeline" className="hover:text-[#F2F2F2] transition-colors">
+              Pipeline
+            </a>
+            <a href="#architecture" className="hover:text-[#F2F2F2] transition-colors">
+              Architecture
+            </a>
+            <a href="#audits" className="hover:text-[#F2F2F2] transition-colors">
+              ZK &amp; Audits
+            </a>
+            <a href="#portals" className="hover:text-[#F2F2F2] transition-colors">
+              Portals
+            </a>
+          </nav>
 
-            <span
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium text-[#F59E0B]"
-              style={{
-                border: '1px solid #784F0A',
-                background: 'rgba(245, 158, 11, 0.08)',
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
-              <span>L1:5777 READY</span>
-            </span>
-
+          <div className="flex items-center gap-3">
             <Link
               to="/Login"
-              className="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-medium rounded-md crt-btn-secondary transition-all"
+              className="hidden sm:inline-flex items-center px-4 py-2 text-xs obs-btn-secondary"
             >
               Portal Login
             </Link>
             <Link
               to="/Login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs rounded-md crt-btn-primary transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs obs-btn-primary"
             >
               <span>Launch App</span>
-              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* First Viewport: Hero Terminal + Live Consensus Specimen */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Thesis Column */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="text-xs font-bold flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-[#22FF77]">user~/dev</span>
-              <span className="text-[#E6F4EA]">$ factverify --verify --l1=5777 --nlp=5000</span>
-              <span className="text-[#4B6B55] font-normal">{'// dual-consensus active'}</span>
+      {/* Hero Section with Diffused Olive-Chartreuse Ambient Glow */}
+      <section className="obs-ambient-glow">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Editorial Thesis */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="obs-eyebrow-active">
+                DUAL-CONSENSUS PROTOCOL • ETHEREUM L1 + OFFLINE NLP
+              </div>
+
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-normal tracking-[-0.03em] leading-[1.08] text-[#F2F2F2]">
+                Verify Claims On-Chain. Cross-Check With{' '}
+                <span className="text-[#B5C200]">Transformer AI</span>.
+              </h1>
+
+              <p className="text-sm sm:text-base text-[#9A9B94] leading-relaxed max-w-[58ch]">
+                FactVerify synthesizes decentralized Ethereum evaluator consensus with
+                explainable offline FastAPI NLP inference—anchoring every verdict to{' '}
+                <span className="text-[#B5C200]">IPFS CIDs</span>,{' '}
+                <span className="text-[#B5C200]">ZK-nullifier</span> privacy, and
+                printable A4 audit reports.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to="/Login"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm obs-btn-primary"
+                >
+                  <span>Enter Verification Gateway</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                </Link>
+                <a
+                  href="#pipeline"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm obs-btn-secondary"
+                >
+                  <span>Inspect Pipeline</span>
+                </a>
+              </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.12] text-[#E6F4EA] crt-hero-glow">
-              Verify Claims On-Chain. Cross-Check With Transformer AI.
-              <span className="crt-cursor" aria-hidden="true" />
-            </h1>
+            {/* Right Code / Token Window Specimen */}
+            <div className="lg:col-span-6">
+              <div className="obs-window overflow-hidden">
+                {/* macOS Monochrome Dark Window Header */}
+                <div className="px-4 py-3 border-b border-[#222222] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
+                  </div>
+                  <span className="text-[11px] text-[#6B6C66]">
+                    verdict_specimen.json
+                  </span>
+                  <span className="text-[10px] text-[#B5C200] font-semibold">
+                    LIVE_SIM
+                  </span>
+                </div>
 
-            <p className="text-sm sm:text-base text-[#7A9984] leading-relaxed max-w-[64ch]">
-              FactVerify synthesizes{' '}
-              <span className="text-[#22FF77] font-medium">Ethereum smart contract</span>{' '}
-              evaluator consensus with{' '}
-              <span className="text-[#22FF77] font-medium">offline FastAPI NLP</span>{' '}
-              inference—anchoring every verdict to{' '}
-              <span className="text-[#22FF77] font-medium">IPFS CIDs</span>,{' '}
-              <span className="text-[#22FF77] font-medium">ZK-nullifier</span> privacy, and
-              printable QR cryptographic certificates.
-            </p>
+                <div className="p-5 sm:p-6 space-y-5">
+                  {/* Claim Switcher */}
+                  <div className="grid grid-cols-3 gap-1.5 bg-[#111111] p-1 rounded-[10px] border border-[#222222]">
+                    {SAMPLE_CLAIMS.map((claim) => {
+                      const isActive = claim.id === activeClaim.id;
+                      return (
+                        <button
+                          key={claim.id}
+                          type="button"
+                          onClick={() => setSelectedId(claim.id)}
+                          className={`px-2.5 py-1.5 rounded-[7px] text-[11px] font-semibold transition-colors truncate ${isActive
+                            ? 'bg-[#B5C200] text-[#111111]'
+                            : 'text-[#9A9B94] hover:text-[#F2F2F2]'
+                            }`}
+                        >
+                          {claim.label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/Login"
-                className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm rounded-md crt-btn-primary transition-all"
-              >
-                <span>&gt; Enter Verification Gateway</span>
-                <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
-              </Link>
-              <a
-                href="#architecture"
-                className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-medium rounded-md crt-btn-secondary transition-all"
-              >
-                <span>$ inspect --formula</span>
-              </a>
-            </div>
+                  {/* Active Claim Metadata */}
+                  <div className="space-y-2 border-b border-[#222222] pb-4">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="truncate text-[#6B6C66]">{activeClaim.source}</span>
+                      <span className="shrink-0 text-[#B5C200] font-semibold">
+                        {activeClaim.cid}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-base sm:text-lg font-medium text-[#F2F2F2] leading-snug">
+                      {activeClaim.title}
+                    </h2>
+                  </div>
 
-            {/* Grounded Unix Metadata Strip */}
-            <div className="pt-5 border-t border-[#163320] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div>
-                <span className="block text-[#4B6B55]">-rw-r--r-- consensus</span>
-                <span className="font-bold text-[#E6F4EA] mt-0.5 block">
-                  50% L1 + 50% NLP
-                </span>
-              </div>
-              <div>
-                <span className="block text-[#4B6B55]">-rw------- privacy</span>
-                <span className="font-bold text-[#22FF77] mt-0.5 block">
-                  ZK-Nullifier Shield
-                </span>
-              </div>
-              <div>
-                <span className="block text-[#4B6B55]">-r--r--r-- output</span>
-                <span className="font-bold text-[#F59E0B] mt-0.5 block">
-                  IPFS CID + QR Proof
-                </span>
+                  {/* Dual Consensus Metrics */}
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <span className="text-[#9A9B94]">
+                          Human Evaluator Consensus (50%)
+                        </span>
+                        <span className="font-bold text-[#F2F2F2] tabular-nums">
+                          {activeClaim.humanScore}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#1C1D18] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#F2F2F2] transition-all duration-300"
+                          style={{ width: `${activeClaim.humanScore}%` }}
+                        />
+                      </div>
+                      <span className="block text-[11px] text-[#6B6C66] mt-1">
+                        {activeClaim.humanVotes}
+                      </span>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <span className="text-[#9A9B94]">
+                          Transformer NLP Confidence (50%)
+                        </span>
+                        <span className="font-bold text-[#B5C200] tabular-nums">
+                          {activeClaim.nlpScore}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#1C1D18] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#B5C200] transition-all duration-300"
+                          style={{ width: `${activeClaim.nlpScore}%` }}
+                        />
+                      </div>
+                      <span className="block text-[11px] text-[#6B6C66] mt-1">
+                        XAI: {activeClaim.nlpSignal}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Final Settlement Row */}
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#222222]">
+                    <div>
+                      <span className="obs-eyebrow block">HYBRID INDEX</span>
+                      <span className="font-display text-2xl font-medium text-[#B5C200] tabular-nums">
+                        {combinedScore}%
+                      </span>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[11px] font-bold ${verdictBadgeClass}`}
+                    >
+                      {activeClaim.verdictTone === 'verified' ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+                      ) : activeClaim.verdictTone === 'misinfo' ? (
+                        <AlertTriangle className="w-3.5 h-3.5" strokeWidth={2} />
+                      ) : (
+                        <Scale className="w-3.5 h-3.5" strokeWidth={2} />
+                      )}
+                      <span>{activeClaim.verdict}</span>
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Right Interactive Terminal Specimen */}
-          <div className="lg:col-span-5">
-            <div className="crt-panel rounded-xl overflow-hidden">
-              {/* Terminal Chrome Bar */}
-              <div className="px-4 py-3 border-b border-[#163320] bg-[#070D09] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#E6F4EA]">
-                  <Terminal className="w-4 h-4 text-[#22FF77]" strokeWidth={1.75} />
-                  <span>verdict_specimen.sh</span>
+          {/* Top-Bordered Feature Columns (2px solid #B5C200) */}
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+            {PROTOCOL_SPECS.map((spec) => (
+              <div key={spec.label} className="obs-top-rule space-y-2">
+                <div className="obs-eyebrow-active">{spec.label}</div>
+                <div className="font-display text-lg font-medium text-[#F2F2F2]">
+                  {spec.title}
                 </div>
-                <span className="text-[11px] text-[#4B6B55]">
-                  {activeClaim.perms} · illustrative
-                </span>
+                <p className="text-xs text-[#9A9B94] leading-relaxed">{spec.desc}</p>
               </div>
-
-              <div className="p-5 space-y-5">
-                {/* Claim Selector Tabs */}
-                <div className="grid grid-cols-3 gap-1.5 bg-[#040805] p-1 rounded-lg border border-[#163320]">
-                  {SAMPLE_CLAIMS.map((claim) => {
-                    const isActive = claim.id === activeClaim.id;
-                    return (
-                      <button
-                        key={claim.id}
-                        type="button"
-                        onClick={() => setSelectedId(claim.id)}
-                        className={`px-2 py-1.5 rounded text-[11px] font-bold transition-all truncate ${
-                          isActive
-                            ? 'bg-[#22FF77] text-[#040805]'
-                            : 'text-[#7A9984] hover:text-[#E6F4EA]'
-                        }`}
-                      >
-                        {claim.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Active Claim Details */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="truncate text-[#7A9984]">{activeClaim.source}</span>
-                    <span className="shrink-0 font-bold text-[#22FF77]">
-                      {activeClaim.cid}
-                    </span>
-                  </div>
-                  <h2 className="text-sm sm:text-base font-bold leading-snug text-[#E6F4EA]">
-                    {activeClaim.title}
-                  </h2>
-                </div>
-
-                {/* 4px Horizontal Phosphor-Green Skill/Consensus Bars */}
-                <div className="space-y-4 bg-[#040805] border border-[#163320] rounded-lg p-4">
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="text-[#7A9984]">
-                        &gt; Human Evaluator Consensus (50%)
-                      </span>
-                      <span className="font-bold text-[#E6F4EA] tabular-nums">
-                        {activeClaim.humanScore}%
-                      </span>
-                    </div>
-                    <div className="h-[4px] w-full bg-[#112418] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#22FF77] transition-all duration-300"
-                        style={{
-                          width: `${activeClaim.humanScore}%`,
-                          boxShadow: '0 0 10px rgba(34, 255, 119, 0.5)',
-                        }}
-                      />
-                    </div>
-                    <span className="block text-[11px] text-[#4B6B55] mt-1.5">
-                      {'// '}
-                      {activeClaim.humanVotes}
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="text-[#7A9984]">
-                        &gt; Transformer NLP Confidence (50%)
-                      </span>
-                      <span className="font-bold text-[#22FF77] tabular-nums">
-                        {activeClaim.nlpScore}%
-                      </span>
-                    </div>
-                    <div className="h-[4px] w-full bg-[#112418] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#22FF77] transition-all duration-300"
-                        style={{
-                          width: `${activeClaim.nlpScore}%`,
-                          boxShadow: '0 0 10px rgba(34, 255, 119, 0.5)',
-                        }}
-                      />
-                    </div>
-                    <span className="block text-[11px] text-[#4B6B55] mt-1.5">
-                      {'// XAI: '}
-                      {activeClaim.nlpSignal}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Final Combined Verdict */}
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <div>
-                    <span className="block text-[11px] text-[#4B6B55]">
-                      HYBRID_SCORE
-                    </span>
-                    <span className="text-xl font-extrabold text-[#E6F4EA] tabular-nums">
-                      {combinedScore}%
-                    </span>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-[11px] font-bold ${verdictBadgeClass}`}
-                  >
-                    {activeClaim.verdictTone === 'verified' ? (
-                      <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
-                    ) : activeClaim.verdictTone === 'misinfo' ? (
-                      <AlertTriangle className="w-3.5 h-3.5" strokeWidth={2} />
-                    ) : (
-                      <Scale className="w-3.5 h-3.5" strokeWidth={2} />
-                    )}
-                    <span>{activeClaim.verdict}</span>
-                  </span>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Dual-Consensus Architecture Section */}
+      {/* Architectural Pipeline Section with Flow Connectors */}
+      <section
+        id="pipeline"
+        className="border-t border-white/[0.08] py-16 lg:py-20"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div className="max-w-2xl space-y-3">
+            <div className="obs-eyebrow-active">SYSTEM WORKFLOW</div>
+            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+              From Raw Claim to Immutable{' '}
+              <span className="text-[#B5C200]">Settlement</span>
+            </h2>
+            <p className="text-sm text-[#9A9B94] leading-relaxed">
+              Every verification round executes a four-stage pipeline engineered for
+              source integrity, zero-knowledge privacy, and cryptographic auditability.
+            </p>
+          </div>
+
+          <div className="flex flex-col lg:flex-row items-stretch gap-3">
+            {PIPELINE_STAGES.map((stage) => (
+              <Fragment key={stage.eyebrow}>
+                <div
+                  className={`flex-1 p-5 sm:p-6 flex flex-col justify-between space-y-4 ${stage.active ? 'obs-accent-card' : 'obs-card'
+                    }`}
+                >
+                  <div className="space-y-3">
+                    <div
+                      className={
+                        stage.active
+                          ? 'text-[10px] font-bold tracking-[0.1em] uppercase text-[#111111]/75'
+                          : 'obs-eyebrow-active'
+                      }
+                    >
+                      {stage.eyebrow}
+                    </div>
+                    <h3
+                      className={`font-display text-lg font-medium ${stage.active ? '!text-[#111111]' : 'text-[#F2F2F2]'
+                        }`}
+                    >
+                      {stage.title}
+                    </h3>
+                    <p
+                      className={`text-xs leading-relaxed ${stage.active ? 'text-[#111111]/85' : 'text-[#9A9B94]'
+                        }`}
+                    >
+                      {stage.summary}
+                    </p>
+                  </div>
+                </div>
+
+                {stage.connector && (
+                  <div className="flex lg:flex-col items-center justify-center py-1 lg:px-1 shrink-0">
+                    <span className="text-[#B5C200] text-sm font-bold leading-none">
+                      →
+                    </span>
+                    <span className="text-[9px] uppercase tracking-[0.12em] text-[#B5C200] font-semibold mt-1 ml-1.5 lg:ml-0">
+                      {stage.connector}
+                    </span>
+                  </div>
+                )}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Dual-Consensus Architecture Bento */}
       <section
         id="architecture"
-        className="border-t border-[#163320] bg-[#070D09] py-14 lg:py-20"
+        className="border-t border-white/[0.08] py-16 lg:py-20 obs-ambient-glow"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
-          <div className="space-y-3">
-            <div className="text-xs font-bold">
-              <span className="text-[#22FF77]">factverify@l1</span>
-              <span className="text-[#E6F4EA]"> $ whoami --consensus</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA]">
-              Dual-Consensus Architecture
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+          <div className="max-w-2xl space-y-3">
+            <div className="obs-eyebrow">ARCHITECTURE</div>
+            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+              Two Independent Truth Engines
             </h2>
-            <p className="text-sm text-[#7A9984] max-w-[68ch] leading-relaxed">
-              Neither unverified crowd voting nor opaque classifiers can anchor public
-              trust alone. FactVerify binds cryptographic human accountability with
-              deterministic local AI analysis.
+            <p className="text-sm text-[#9A9B94]">
+              On-chain human governance paired with local transformer inference.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Layer 1 */}
-            <div className="crt-panel rounded-xl p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#22FF77]">
-                  <Blocks className="w-4 h-4" strokeWidth={1.75} />
-                  <span>contracts/newsDetection.sol/</span>
+            <div className="obs-card p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5 text-xs font-bold text-[#F2F2F2]">
+                  <Blocks className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
+                  <span>Ethereum Smart Contract Consensus</span>
                 </div>
-                <div className="flex items-center gap-3 text-[11px]">
-                  <span className="text-[#F59E0B] font-bold">★ 50%</span>
-                  <span className="text-[#4B6B55]">-rw-r--r--</span>
-                </div>
+                <span className="obs-eyebrow-active">50% WEIGHT</span>
               </div>
-
-              <h3 className="text-lg font-bold text-[#E6F4EA]">
-                Ethereum Smart Contract Consensus
-              </h3>
-
-              <p className="text-xs sm:text-sm text-[#7A9984] leading-relaxed">
-                Governs round lifecycle, evaluator accreditation, and tamper-proof
-                per-article vote tallying through MetaMask EIP-1193 signatures on{' '}
-                <span className="text-[#22FF77]">Ganache RPC (7545)</span>.
+              <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
+                Deployed via <code>newsDetection.sol</code> on Ganache RPC (7545),
+                enforcing round state transitions, admin-verified evaluator accreditation,
+                and single-vote-per-article guarantees.
               </p>
-
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#163320]">
-                {['Solidity 0.5.16', 'Chain 5777', 'MetaMask Auth'].map((pill) => (
-                  <span
-                    key={pill}
-                    className="px-2.5 py-1 rounded text-[11px] text-[#7A9984]"
-                    style={{ border: '1px solid #1A3D26', background: '#0B1910' }}
-                  >
-                    {pill}
-                  </span>
-                ))}
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66]">
+                <span>Solidity 0.5.16 • Chain 5777</span>
+                <span className="text-[#B5C200]">EIP-1193 MetaMask</span>
               </div>
             </div>
 
-            {/* Layer 2 */}
-            <div className="crt-panel rounded-xl p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#22FF77]">
-                  <Cpu className="w-4 h-4" strokeWidth={1.75} />
-                  <span>backend/fastapi_server.py/</span>
+            <div className="obs-card p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5 text-xs font-bold text-[#F2F2F2]">
+                  <Cpu className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
+                  <span>Offline FastAPI NLP &amp; XAI Engine</span>
                 </div>
-                <div className="flex items-center gap-3 text-[11px]">
-                  <span className="text-[#F59E0B] font-bold">★ 50%</span>
-                  <span className="text-[#4B6B55]">-rwxr-xr-x</span>
-                </div>
+                <span className="obs-eyebrow-active">50% WEIGHT</span>
               </div>
-
-              <h3 className="text-lg font-bold text-[#E6F4EA]">
-                Offline Transformer NLP &amp; XAI Engine
-              </h3>
-
-              <p className="text-xs sm:text-sm text-[#7A9984] leading-relaxed">
-                Scores headline-body consistency, extracts explainable linguistic risk
-                signals, and executes continuous incremental learning from verified round
-                outcomes on <span className="text-[#22FF77]">127.0.0.1:5000</span>.
+              <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
+                Powered by <code>fastapi_server.py</code> on port 5000, computing
+                credibility probabilities, explainable heuristics, and incremental
+                retraining from finalized round outcomes.
               </p>
-
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#163320]">
-                {['FastAPI', 'Transformer NLP', 'XAI Heuristics'].map((pill) => (
-                  <span
-                    key={pill}
-                    className="px-2.5 py-1 rounded text-[11px] text-[#7A9984]"
-                    style={{ border: '1px solid #1A3D26', background: '#0B1910' }}
-                  >
-                    {pill}
-                  </span>
-                ))}
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66]">
+                <span>127.0.0.1:5000 • Continuous Fit</span>
+                <span className="text-[#B5C200]">Zero API Leakage</span>
               </div>
-            </div>
-          </div>
-
-          {/* Protocol Weight & Proficiency Bars */}
-          <div className="crt-panel rounded-xl p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#163320] text-xs">
-              <span className="font-bold text-[#22FF77]">
-                $ cat consensus_weights.txt | sort -r
-              </span>
-              <code className="text-[11px]">
-                Verdict = 0.50 * (Authentic / Total) + 0.50 * NLP_Confidence
-              </code>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-              {PROTOCOL_METRICS.map((item) => (
-                <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#7A9984]">&gt; {item.label}</span>
-                    <span className="font-bold text-[#22FF77] tabular-nums">
-                      {item.pct}%
-                    </span>
-                  </div>
-                  <div className="h-[4px] w-full bg-[#112418] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#22FF77]"
-                      style={{
-                        width: `${item.pct}%`,
-                        boxShadow: '0 0 8px rgba(34, 255, 119, 0.45)',
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* End-to-End Pipeline Section */}
-      <section id="workflow" className="border-t border-[#163320] py-14 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
-          <div className="space-y-3">
-            <div className="text-xs font-bold">
-              <span className="text-[#22FF77]">factverify@l1</span>
-              <span className="text-[#E6F4EA]"> $ cat pipeline.sh</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA]">
-              From Raw Claim to Immutable Proof
-            </h2>
-            <p className="text-sm text-[#7A9984] max-w-[65ch] leading-relaxed">
-              Every verification round executes a deterministic four-stage pipeline built
-              for auditability, source integrity, and evaluator privacy.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {PIPELINE_STAGES.map((stage) => {
-              const Icon = stage.icon;
-              return (
-                <div
-                  key={stage.title}
-                  className="crt-panel rounded-xl p-5 flex flex-col justify-between space-y-5 hover:border-[#22FF77]/50 transition-colors"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#22FF77] font-bold truncate">
-                        {stage.repo}
-                      </span>
-                      <span className="text-[#F59E0B] font-bold shrink-0">
-                        {stage.stars}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4 text-[#22FF77] shrink-0" strokeWidth={1.75} />
-                      <h3 className="text-sm font-bold text-[#E6F4EA]">{stage.title}</h3>
-                    </div>
-                    <p className="text-xs text-[#7A9984] leading-relaxed">{stage.summary}</p>
-                  </div>
-
-                  <div className="space-y-3 pt-3 border-t border-[#163320]">
-                    <div className="flex flex-wrap gap-1.5">
-                      {stage.pills.map((pill) => (
-                        <span
-                          key={pill}
-                          className="px-2 py-0.5 rounded text-[10px] text-[#7A9984]"
-                          style={{ border: '1px solid #1A3D26', background: '#0B1910' }}
-                        >
-                          {pill}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#4B6B55]">{stage.perms}</span>
-                      <Link
-                        to="/Login"
-                        className="text-[#22FF77] hover:underline font-medium"
-                      >
-                        → execute
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ZK Privacy & Printable QR Certificate Showcase */}
-      <section
-        id="certificates"
-        className="border-t border-[#163320] bg-[#070D09] py-14 lg:py-20"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* ZK Privacy & Audit Report Section */}
+      <section id="audits" className="border-t border-white/[0.08] py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <div className="text-xs font-bold">
-              <span className="text-[#22FF77]">factverify@l1</span>
-              <span className="text-[#E6F4EA]"> $ ./zk-shield --verify-qr</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA]">
-              Zero-Knowledge Privacy Meets Printable Audit Certificates
+            <div className="obs-eyebrow-active">PRIVACY &amp; ATTESTATION</div>
+            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+              Zero-Knowledge Privacy Meets{' '}
+              <span className="text-[#B5C200]">Audit Reports</span>
             </h2>
-
-            <p className="text-sm text-[#7A9984] leading-relaxed">
-              Contentious fact-checks require both evaluator protection and public
-              verifiability. FactVerify isolates identity shielding during voting from
-              cryptographic proof after settlement.
+            <p className="text-sm text-[#9A9B94] leading-relaxed">
+              Shield evaluator identities during voting while generating clean,
+              standardized A4 audit reports with scannable QR verification after
+              settlement.
             </p>
 
-            <ul className="space-y-3 text-xs sm:text-sm text-[#E6F4EA]">
+            <ul className="space-y-3 text-xs sm:text-sm text-[#9A9B94]">
               <li className="flex items-start gap-3">
-                <ShieldCheck className="w-4 h-4 mt-0.5 text-[#22FF77] shrink-0" />
-                <span className="text-[#7A9984]">
-                  <strong className="text-[#22FF77]">ZK-Nullifier Mode:</strong> Shield
-                  wallet-level correlation while proving unique accreditation on-chain.
+                <ShieldCheck className="w-4 h-4 mt-0.5 text-[#B5C200] shrink-0" />
+                <span>
+                  <strong className="text-[#F2F2F2]">ZK-Nullifier Shield:</strong>{' '}
+                  Prevent wallet-level correlation while proving accreditation on-chain.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <QrCode className="w-4 h-4 mt-0.5 text-[#22FF77] shrink-0" />
-                <span className="text-[#7A9984]">
-                  <strong className="text-[#22FF77]">A4 Printable Certificates:</strong>{' '}
-                  Finalized claims export a single-page cryptographic report with QR
-                  verification.
+                <QrCode className="w-4 h-4 mt-0.5 text-[#B5C200] shrink-0" />
+                <span>
+                  <strong className="text-[#F2F2F2]">Minimalist Audit PDF:</strong>{' '}
+                  Single-page printable verification ledger with embedded QR payload.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <Layers className="w-4 h-4 mt-0.5 text-[#22FF77] shrink-0" />
-                <span className="text-[#7A9984]">
-                  <strong className="text-[#22FF77]">IPFS Evidence Pinning:</strong> Full
-                  article payloads remain hash-addressed for independent post-round audits.
+                <Layers className="w-4 h-4 mt-0.5 text-[#B5C200] shrink-0" />
+                <span>
+                  <strong className="text-[#F2F2F2]">IPFS Content Addressing:</strong>{' '}
+                  Deterministic CIDs anchor full article bodies for independent audits.
                 </span>
               </li>
             </ul>
           </div>
 
-          {/* Certificate Terminal Specimen */}
           <div className="lg:col-span-6">
-            <div className="crt-panel rounded-xl p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between border-b border-[#163320] pb-4">
+            <div className="obs-window p-6 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between border-b border-[#222222] pb-4">
                 <div className="flex items-center gap-3">
                   <img
                     src="/logo.png"
                     alt="FactVerify Seal"
-                    className="h-7 w-7 object-contain crt-logo"
+                    className="h-7 w-7 object-contain obsidian-logo"
                   />
                   <div>
-                    <span className="block text-xs font-bold text-[#E6F4EA]">
-                      FACTVERIFY_CERT_A4.PDF
-                    </span>
-                    <span className="block text-[10px] text-[#4B6B55]">
-                      SETTLEMENT LEDGER · GANACHE L1 (5777)
+                    <span className="obs-eyebrow block">AUDIT SPECIMEN</span>
+                    <span className="text-xs font-bold text-[#F2F2F2]">
+                      Verification Audit Report
                     </span>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded bg-[#22FF77]/10 text-[#22FF77] text-[10px] font-bold border border-[#22FF77]/40">
+                <span className="px-2.5 py-1 rounded bg-[#B5C200] text-[#111111] text-[10px] font-bold">
                   VERIFIED
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                <div className="sm:col-span-2 space-y-3 text-xs">
+                <div className="sm:col-span-2 space-y-2.5 text-xs">
                   <div>
-                    <span className="block text-[10px] text-[#4B6B55]">CLAIM_HASH</span>
-                    <span className="font-bold text-[#E6F4EA]">
+                    <span className="obs-eyebrow block">CLAIM_HASH</span>
+                    <span className="font-bold text-[#F2F2F2]">
                       0x9f4a7c2e...81d30b42
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-[#4B6B55]">
-                      IPFS_EVIDENCE_CID
-                    </span>
-                    <span className="font-bold text-[#22FF77]">
+                    <span className="obs-eyebrow block">IPFS_CID</span>
+                    <span className="font-bold text-[#B5C200]">
                       QmX7b94kP2mN8v...4e8F2a
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                      <span className="block text-[10px] text-[#4B6B55]">L1_HUMAN</span>
-                      <span className="font-bold text-[#E6F4EA]">92%</span>
+                      <span className="obs-eyebrow block">L1_HUMAN</span>
+                      <span className="font-bold text-[#F2F2F2]">92%</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-[#4B6B55]">NLP_MODEL</span>
-                      <span className="font-bold text-[#22FF77]">88%</span>
+                      <span className="obs-eyebrow block">NLP_CORE</span>
+                      <span className="font-bold text-[#B5C200]">88%</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center justify-center bg-[#040805] border border-[#163320] rounded-lg p-4">
-                  <QrCode className="w-16 h-16 text-[#22FF77]" strokeWidth={1.25} />
-                  <span className="text-[10px] text-[#7A9984] mt-2">
+                <div className="flex flex-col items-center justify-center bg-[#111111] border border-[#222222] rounded-[12px] p-4">
+                  <QrCode className="w-16 h-16 text-[#B5C200]" strokeWidth={1.25} />
+                  <span className="text-[10px] text-[#6B6C66] mt-2">
                     Scan On-Chain Proof
                   </span>
                 </div>
@@ -704,103 +574,90 @@ export default function LandingPage() {
       </section>
 
       {/* Segregated Portals Section */}
-      <section id="portals" className="border-t border-[#163320] py-14 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-8">
-          <div className="space-y-2">
-            <div className="text-xs font-bold">
-              <span className="text-[#22FF77]">factverify@l1</span>
-              <span className="text-[#E6F4EA]"> $ ./portals --auth</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA]">
+      <section id="portals" className="border-t border-white/[0.08] py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <div className="obs-eyebrow">ACCESS GATEWAY</div>
+            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
               Role-Segregated Portals
             </h2>
-            <p className="text-sm text-[#7A9984]">
-              Access the network according to your cryptographic role—round governance or
-              accredited claim evaluation.
+            <p className="text-sm text-[#9A9B94]">
+              Cryptographically separated workflows for round governance and claim
+              evaluation.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="crt-panel rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+            <div className="obs-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-2 font-bold text-[#22FF77]">
-                    <Lock className="w-4 h-4" strokeWidth={1.75} />
-                    <span>portal/admin-console/</span>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#F2F2F2]">
+                    <Lock className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
+                    <span>Administrator Console</span>
                   </span>
-                  <span className="text-[#4B6B55]">rwx------</span>
+                  <span className="obs-eyebrow-active">ROOT AUTH</span>
                 </div>
-                <h3 className="text-base font-bold text-[#E6F4EA]">
-                  Administrator Console
-                </h3>
-                <p className="text-xs sm:text-sm text-[#7A9984] leading-relaxed">
-                  Initialize verification rounds, ingest multi-source claims with URL/file
-                  parsing, accredit registered evaluators, and finalize dual-consensus
-                  outcomes.
+                <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
+                  Initialize verification rounds, ingest multi-source claims, accredit
+                  registered evaluators, and finalize dual-consensus outcomes.
                 </p>
               </div>
               <Link
                 to="/Login"
-                className="inline-flex items-center justify-between px-4 py-2.5 rounded-md crt-btn-primary text-xs transition-all"
+                className="inline-flex items-center justify-between px-5 py-2.5 text-xs obs-btn-primary"
               >
-                <span>→ Open Admin Gateway</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <span>Open Admin Gateway</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="crt-panel rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+            <div className="obs-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-2 font-bold text-[#22FF77]">
-                    <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
-                    <span>portal/evaluator-node/</span>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#F2F2F2]">
+                    <ShieldCheck className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
+                    <span>Evaluator Workspace</span>
                   </span>
-                  <span className="text-[#4B6B55]">rw-r--r--</span>
+                  <span className="obs-eyebrow">ACCREDITED</span>
                 </div>
-                <h3 className="text-base font-bold text-[#E6F4EA]">
-                  Evaluator Workspace
-                </h3>
-                <p className="text-xs sm:text-sm text-[#7A9984] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
                   Register press or domain credentials on-chain, inspect anchored IPFS
-                  claims alongside AI heuristics, cast ZK-shielded votes, and export QR
-                  certificates.
+                  claims alongside AI heuristics, and cast ZK-shielded votes.
                 </p>
               </div>
               <Link
                 to="/Login"
-                className="inline-flex items-center justify-between px-4 py-2.5 rounded-md crt-btn-secondary text-xs font-bold transition-all"
+                className="inline-flex items-center justify-between px-5 py-2.5 text-xs obs-btn-secondary"
               >
-                <span>→ Open Evaluator Gateway</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <span>Open Evaluator Gateway</span>
+                <ArrowRight className="w-4 h-4 text-[#B5C200]" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Terminal Footer */}
-      <footer className="border-t border-[#163320] bg-[#070D09] py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#7A9984]">
+      {/* Footer */}
+      <footer className="border-t border-white/[0.08] bg-[#0B0B0B] py-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6B6C66]">
           <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
               alt="FactVerify"
-              className="h-6 w-6 object-contain crt-logo"
+              className="h-6 w-6 object-contain obsidian-logo"
             />
-            <span className="font-bold text-[#22FF77]">factverify@l1</span>
-            <span className="text-[#4B6B55]">
-              {'// Decentralized Misinformation Detection & Verification'}
-            </span>
+            <span className="font-bold text-[#F2F2F2]">FactVerify</span>
+            <span>· Technical Obsidian Consensus Engine</span>
           </div>
           <div className="flex items-center gap-5">
-            <a href="#architecture" className="hover:text-[#22FF77] transition-colors">
-              ~/architecture
+            <a href="#pipeline" className="hover:text-[#F2F2F2] transition-colors">
+              Pipeline
             </a>
-            <a href="#workflow" className="hover:text-[#22FF77] transition-colors">
-              ~/pipeline
+            <a href="#architecture" className="hover:text-[#F2F2F2] transition-colors">
+              Architecture
             </a>
-            <Link to="/Login" className="font-bold text-[#22FF77] hover:underline">
-              → launch_app
+            <Link to="/Login" className="font-bold text-[#B5C200] hover:underline">
+              Launch App →
             </Link>
           </div>
         </div>

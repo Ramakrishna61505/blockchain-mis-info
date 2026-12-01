@@ -20,8 +20,7 @@ import './App.css';
 export default class App extends Component {
   render() {
     return (
-      <div className="App relative min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
-        <div className="crt-scanlines fixed inset-0 z-30 no-print" aria-hidden="true" />
+      <div className="App relative min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
         <Router>
           <RouteProgress />
           <PageTransition>
@@ -48,21 +47,19 @@ export default class App extends Component {
 class NotFound extends Component {
   render() {
     return (
-      <div className="min-h-screen bg-[#040805] text-[#E6F4EA] font-mono flex flex-col items-center justify-center p-6 space-y-4">
-        <span className="px-2.5 py-1 rounded bg-[#0B1910] border border-[#784F0A] text-[#F59E0B] text-[11px] font-bold uppercase tracking-wider">
-          ERR_404 // ROUTE_NOT_FOUND
-        </span>
-        <h1 className="text-3xl font-extrabold tracking-[-0.02em] text-[#E6F4EA] crt-hero-glow">
+      <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-mono flex flex-col items-center justify-center p-6 space-y-4 obs-ambient-glow">
+        <span className="obs-eyebrow-active">ERR_404 • ROUTE_NOT_FOUND</span>
+        <h1 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
           Page Not Found
         </h1>
-        <p className="text-[#7A9984] text-xs">
-          The requested terminal route does not exist in this node.
+        <p className="text-[#9A9B94] text-xs">
+          The requested route does not exist in this FactVerify node.
         </p>
         <Link
           to="/"
-          className="crt-btn-primary py-2.5 px-5 rounded-md transition-all text-xs"
+          className="inline-flex items-center gap-2 obs-btn-primary py-2.5 px-5 text-xs"
         >
-          → Return to FactVerify Gateway
+          <span>Return to FactVerify →</span>
         </Link>
       </div>
     );

@@ -3,52 +3,41 @@
 @tailwind utilities;
 
 :root {
-  --font-mono: 'JetBrains Mono', monospace;
-  --crt-canvas: #040805;
-  --crt-surface: #070D09;
-  --crt-surface-alt: #0A120D;
-  --crt-border: #163320;
-  --crt-border-hover: #1E462B;
-  --crt-green: #22FF77;
-  --crt-amber: #F59E0B;
-  --crt-white: #E6F4EA;
-  --crt-sage: #7A9984;
-  --crt-muted: #4B6B55;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --obs-canvas: #111111;
+  --obs-card: rgba(36, 38, 28, 0.72);
+  --obs-card-solid: #1C1D18;
+  --obs-onyx: #0B0B0B;
+  --obs-chartreuse: #B5C200;
+  --obs-chartreuse-hover: #C7D600;
+  --obs-moss: #7E8700;
+  --obs-text: #F2F2F2;
+  --obs-ash: #9A9B94;
+  --obs-slate: #6B6C66;
 }
 
-/* Retro CRT Phosphor-Green Terminal Theme */
+/* Technical Obsidian & Acid Chartreuse Design-Engineer Theme */
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
   font-family: var(--font-mono);
 }
 
-html,
-body,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-input,
-textarea,
-select,
-button,
-.badge,
-*::before,
-*::after {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "liga" 1, "calt" 1;
-}
-
 body {
-  background-color: #040805;
-  color: #E6F4EA;
+  background-color: #111111;
+  color: #F2F2F2;
+  font-family: var(--font-mono);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .tabular-nums {
@@ -59,74 +48,83 @@ body {
   text-wrap: balance;
 }
 
-/* CRT Phosphor & Scanline Utilities */
-.crt-hero-glow {
-  text-shadow: 0 0 24px rgba(34, 255, 119, 0.25);
+/* Architectural Design-Engineer Surfaces */
+.obs-ambient-glow {
+  background-image: radial-gradient(circle at 75% 55%, rgba(181, 194, 0, 0.12), transparent 60%);
 }
 
-.crt-panel {
-  background: linear-gradient(180deg, #070D09 0%, #0A120D 100%);
-  border: 1px solid #163320;
-  box-shadow: 0 0 40px rgba(34, 255, 119, 0.06);
+.obs-card {
+  background-color: rgba(36, 38, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
 }
 
-.crt-btn-primary {
-  background-color: #22FF77;
-  color: #040805;
+.obs-window {
+  background-color: #0B0B0B;
+  border: 1px solid #222222;
+  border-radius: 14px;
+}
+
+.obs-accent-card {
+  background-color: #B5C200;
+  color: #111111;
+  border-radius: 14px;
+}
+
+.obs-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6B6C66;
+}
+
+.obs-eyebrow-active {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #B5C200;
+}
+
+.obs-btn-primary {
+  background-color: #B5C200;
+  color: #111111;
+  border-radius: 10px;
   font-weight: 700;
-  box-shadow: 0 0 20px rgba(34, 255, 119, 0.4);
+  transition: background-color 0.15s ease;
 }
 
-.crt-btn-primary:hover:not(:disabled) {
-  background-color: #3DFF88;
-  box-shadow: 0 0 28px rgba(34, 255, 119, 0.55);
+.obs-btn-primary:hover:not(:disabled) {
+  background-color: #C7D600;
 }
 
-.crt-btn-secondary {
-  background-color: transparent;
-  border: 1px solid #1E462B;
-  color: #A7C4B1;
+.obs-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F2F2F2;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.crt-btn-secondary:hover:not(:disabled) {
-  border-color: #22FF77;
-  color: #E6F4EA;
-  box-shadow: 0 0 16px rgba(34, 255, 119, 0.2);
+.obs-btn-secondary:hover:not(:disabled) {
+  border-color: #B5C200;
 }
 
-.crt-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.18) 0px,
-    rgba(0, 0, 0, 0.18) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  pointer-events: none;
+.obs-top-rule {
+  border-top: 2px solid #B5C200;
+  padding-top: 16px;
 }
 
-.crt-logo {
-  filter: brightness(0) invert(0.92) sepia(0.35) saturate(4) hue-rotate(92deg)
-    drop-shadow(0 0 8px rgba(34, 255, 119, 0.35));
+.obsidian-logo {
+  filter: brightness(0) invert(0.95);
 }
 
 /* Animations */
-@keyframes crtBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-.crt-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 0.95em;
-  background-color: #22FF77;
-  vertical-align: -0.08em;
-  margin-left: 0.18em;
-  box-shadow: 0 0 12px rgba(34, 255, 119, 0.65);
-  animation: crtBlink 1.05s steps(2, start) infinite;
-}
-
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -151,18 +149,18 @@ body {
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #0B1910 25%, #163320 50%, #0B1910 75%);
+  background: linear-gradient(90deg, #1C1D18 25%, #24261C 50%, #1C1D18 75%);
   background-size: 200% 100%;
   animation: shimmerSweep 1.4s ease-in-out infinite;
 }
 
 .skeleton-shimmer-dark {
-  background: linear-gradient(90deg, #070D09 25%, #112418 50%, #070D09 75%);
+  background: linear-gradient(90deg, #0B0B0B 25%, #1C1D18 50%, #0B0B0B 75%);
   background-size: 200% 100%;
   animation: shimmerSweep 1.4s ease-in-out infinite;
 }
 
-/* Print stylesheet for Cryptographic Verification Certificates */
+/* Print stylesheet for Minimalist Audit Reports */
 @page {
   size: A4 portrait;
   margin: 10mm;
@@ -184,7 +182,6 @@ body {
     overflow: visible !important;
   }
 
-  /* Hide everything except the certificate modal */
   body * {
     visibility: hidden;
   }
@@ -230,19 +227,10 @@ body {
     box-shadow: none !important;
     border-radius: 8px !important;
     padding: 14px !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .print-area-paper {
     background: #FFFFFF !important;
     color: #0F172A !important;
     border: 1.5px solid #CBD5E1 !important;
-  }
-
-  .print-area-crt {
-    background: #070D09 !important;
-    color: #E6F4EA !important;
-    border: 1.5px solid #22FF77 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 }

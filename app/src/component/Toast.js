@@ -31,16 +31,15 @@ export default function ToastHost() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto bg-[#070D09] text-[#E6F4EA] border border-[#1E462B] rounded-xl px-4 py-3 flex items-center justify-between gap-3 animate-fade-in"
-          style={{ boxShadow: '0 0 24px rgba(34, 255, 119, 0.14)' }}
+          className="pointer-events-auto bg-[#1C1D18] text-[#F2F2F2] border border-white/[0.12] rounded-[12px] px-4 py-3 flex items-center justify-between gap-3 animate-fade-in backdrop-blur-md"
         >
           <div className="flex items-center gap-2.5 text-xs">
             {t.variant === 'success' ? (
-              <span className="h-5 w-5 rounded-full bg-[#22FF77]/15 text-[#22FF77] border border-[#22FF77]/30 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
+              <span className="h-5 w-5 rounded-full bg-[#B5C200] text-[#111111] flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.25} />
               </span>
             ) : (
-              <span className="h-5 w-5 rounded-full bg-[#0B1910] text-[#F59E0B] border border-[#784F0A] flex items-center justify-center flex-shrink-0">
+              <span className="h-5 w-5 rounded-full bg-[#0B0B0B] text-[#B5C200] border border-[#7E8700] flex items-center justify-center flex-shrink-0">
                 <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
               </span>
             )}
@@ -49,7 +48,7 @@ export default function ToastHost() {
           <button
             type="button"
             onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
-            className="text-[#7A9984] hover:text-[#22FF77] cursor-pointer flex-shrink-0"
+            className="text-[#9A9B94] hover:text-[#F2F2F2] cursor-pointer flex-shrink-0"
           >
             <X className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>

@@ -53,62 +53,61 @@ export default function TopHeader({
   };
 
   return (
-    <header className="w-full border-b border-[#163320] bg-[#070D09] px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 font-mono no-print">
+    <header className="w-full border-b border-white/[0.08] bg-[#111111] px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 font-mono no-print">
       {/* Left: Live Token / Consensus Ticker + System Health */}
       <div className="flex flex-wrap items-center gap-2.5 text-xs">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0B1910] border border-[#1A3D26] text-[#22FF77] font-bold text-[11px] tabular-nums">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22FF77]" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1C1D18] border border-[#7E8700]/50 text-[#B5C200] font-bold text-[11px] tabular-nums">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#B5C200]" />
           <span>L1: 5777</span>
         </div>
 
         <div
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold tabular-nums ${
-            nlpOnline
-              ? 'bg-[#0B1910] border border-[#1A3D26] text-[#22FF77]'
-              : 'bg-[#040805] text-[#F59E0B] border border-[#784F0A]'
-          }`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold tabular-nums ${nlpOnline
+            ? 'bg-[#1C1D18] border border-[#7E8700]/50 text-[#B5C200]'
+            : 'bg-[#0B0B0B] text-[#9A9B94] border border-[#222222]'
+            }`}
         >
           <span>NLP: {nlpOnline === null ? '...' : nlpOnline ? '5000' : 'OFFLINE'}</span>
         </div>
 
-        <span className="text-[#E6F4EA] font-semibold tracking-tight tabular-nums hidden md:inline">
+        <span className="text-[#F2F2F2] font-medium tracking-tight tabular-nums hidden md:inline">
           {tickerText}
         </span>
 
         {badgeText && (
-          <span className="hidden lg:inline-block text-[11px] text-[#7A9984] border-l border-[#163320] pl-2.5">
+          <span className="hidden lg:inline-block text-[11px] text-[#6B6C66] border-l border-white/[0.08] pl-2.5">
             {badgeText}
           </span>
         )}
       </div>
 
-      {/* Right: CRT Wallet Pill + Compact Utility Button */}
+      {/* Right: Obsidian Wallet Pill + Compact Utility Button */}
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={handleSwitch}
           title="Switch MetaMask Wallet"
-          className="bg-[#0B1910] hover:border-[#22FF77] border border-[#1E462B] text-[#E6F4EA] px-3.5 py-2 rounded-md text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
+          className="obs-btn-secondary px-3.5 py-2 text-xs flex items-center gap-2 cursor-pointer tabular-nums"
         >
-          <span className="h-2 w-2 rounded-full bg-[#22FF77]" />
+          <span className="h-2 w-2 rounded-full bg-[#B5C200]" />
           <span>
             {account
               ? `${account.substring(0, 6)}...${account.substring(account.length - 4)}`
               : 'Connect Wallet'}
           </span>
-          <ArrowLeftRight className="h-3.5 w-3.5 text-[#7A9984]" strokeWidth={1.5} />
+          <ArrowLeftRight className="h-3.5 w-3.5 text-[#9A9B94]" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={handleCopy}
           title={copied ? 'Copied address' : 'Copy wallet address'}
-          className="h-8 w-8 bg-[#0A120D] hover:border-[#22FF77] border border-[#1E462B] text-[#E6F4EA] rounded-md flex items-center justify-center transition-colors cursor-pointer"
+          className="h-8 w-8 obs-btn-secondary flex items-center justify-center cursor-pointer"
         >
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-[#22FF77]" strokeWidth={1.75} />
+            <Check className="h-3.5 w-3.5 text-[#B5C200]" strokeWidth={1.75} />
           ) : (
-            <Copy className="h-3.5 w-3.5 text-[#7A9984]" strokeWidth={1.5} />
+            <Copy className="h-3.5 w-3.5 text-[#9A9B94]" strokeWidth={1.5} />
           )}
         </button>
       </div>

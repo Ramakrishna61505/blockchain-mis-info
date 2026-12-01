@@ -232,14 +232,14 @@ export default class Registration extends Component {
 
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Loading Evaluator Registry..." />
         </div>
       );
     }
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
@@ -253,17 +253,17 @@ export default class Registration extends Component {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A9984]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Identity & Credentials
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#E6F4EA] mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
                 Evaluator Accreditation
               </h1>
             </div>
             {this.state.isAdmin && (
               <Link
                 to="/Verification"
-                className="bg-[#0A120D] hover:bg-[#070D09] border-[1.5px] border-[#22FF77] text-[#E6F4EA] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors self-start sm:self-auto"
+                className="bg-[#0B0B0B] hover:bg-[#1C1D18] border-[1.5px] border-[#B5C200] text-[#F2F2F2] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors self-start sm:self-auto"
               >
                 Authenticate Evaluators
               </Link>
@@ -273,12 +273,12 @@ export default class Registration extends Component {
           {/* Two-Column Asymmetric Dashboard Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column: Primary White Accreditation Form Card */}
-            <div className="lg:col-span-7 bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-5">
-              <div className="border-b border-[#163320] pb-3">
-                <h2 className="text-sm font-bold text-[#E6F4EA]">
+            <div className="lg:col-span-7 bg-[#0B0B0B] border border-[#222222] rounded-xl p-6 space-y-5">
+              <div className="border-b border-[#222222] pb-3">
+                <h2 className="text-sm font-bold text-[#F2F2F2]">
                   Submit Accreditation Profile
                 </h2>
-                <p className="text-xs text-[#7A9984] mt-0.5">
+                <p className="text-xs text-[#9A9B94] mt-0.5">
                   Register your journalism or fact-checking credentials on Ethereum.
                 </p>
               </div>
@@ -286,35 +286,35 @@ export default class Registration extends Component {
               <form className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5 text-xs">
-                    <label className="font-medium text-[#7A9984]">Connected Ethereum Address</label>
+                    <label className="font-medium text-[#9A9B94]">Connected Ethereum Address</label>
                     <button
                       type="button"
                       onClick={this.switchMetaMaskAccount}
-                      className="text-[#E6F4EA] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                      className="text-[#F2F2F2] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <ArrowLeftRight className="h-3 w-3" strokeWidth={1.75} />
                       <span>Switch Wallet</span>
                     </button>
                   </div>
                   <input
-                    className="bg-[#040805] border border-[#163320] text-[#E6F4EA] p-2.5 rounded-lg block w-full text-xs font-medium outline-none tabular-nums"
+                    className="bg-[#111111] border border-[#222222] text-[#F2F2F2] p-2.5 rounded-lg block w-full text-xs font-medium outline-none tabular-nums"
                     type="text"
                     value={this.state.account || ''}
                     readOnly
                   />
                   {this.state.isAdmin && (
-                    <div className="text-[11px] text-[#7A9984] mt-1.5">
+                    <div className="text-[11px] text-[#9A9B94] mt-1.5">
                       Notice: Connected as Root Admin. Switch account in MetaMask to register as an Evaluator.
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                  <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                     Full Legal / Professional Name *
                   </label>
                   <input
-                    className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] p-2.5 rounded-lg text-xs outline-none transition-colors"
+                    className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] p-2.5 rounded-lg text-xs outline-none transition-colors"
                     type="text"
                     placeholder="e.g. Dr. Jennifer Vance"
                     value={this.state.evaluatorName}
@@ -323,11 +323,11 @@ export default class Registration extends Component {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                  <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                     Professional Role / Title *
                   </label>
                   <input
-                    className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] p-2.5 rounded-lg text-xs outline-none transition-colors"
+                    className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] p-2.5 rounded-lg text-xs outline-none transition-colors"
                     type="text"
                     placeholder="e.g. Senior Fact-Checker / Medical Journalist"
                     value={this.state.evaluatorProfession}
@@ -336,11 +336,11 @@ export default class Registration extends Component {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#7A9984] mb-1.5">
+                  <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
                     Press Credential or National ID *
                   </label>
                   <input
-                    className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] p-2.5 rounded-lg text-xs outline-none transition-colors"
+                    className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] p-2.5 rounded-lg text-xs outline-none transition-colors"
                     type="text"
                     placeholder="e.g. PRS-883902"
                     value={this.state.evaluatorIdn}
@@ -349,14 +349,14 @@ export default class Registration extends Component {
                 </div>
 
                 {this.state.currentEvaluator.isVerified && (
-                  <div className="p-3 rounded-lg bg-[#0B1910] text-[#22FF77] text-xs font-bold">
+                  <div className="p-3 rounded-lg bg-[#1C1D18] text-[#B5C200] text-xs font-bold">
                     Account is verified and active on the Ethereum ledger.
                   </div>
                 )}
 
                 <button
                   type="button"
-                  className="w-full bg-[#22FF77] hover:bg-[#3DFF88] disabled:opacity-40 text-[#040805] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+                  className="w-full bg-[#B5C200] hover:bg-[#C7D600] disabled:opacity-40 text-[#111111] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
                   disabled={
                     !this.state.evaluatorName ||
                     !this.state.evaluatorIdn ||
@@ -372,50 +372,50 @@ export default class Registration extends Component {
             </div>
 
             {/* Right Column: Unified Obsidian Stats Stack */}
-            <div className="lg:col-span-5 bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 divide-y divide-[#163320]">
+            <div className="lg:col-span-5 bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] rounded-xl p-6 divide-y divide-[#222222]">
               <div className="pb-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Total Evaluators</span>
-                  <div className="text-2xl font-bold text-[#E6F4EA] tabular-nums">
+                  <span className="text-xs text-[#9A9B94] block">Total Evaluators</span>
+                  <div className="text-2xl font-bold text-[#F2F2F2] tabular-nums">
                     {this.state.evaluators.length}
                   </div>
-                  <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#0B1910] text-[#22FF77]">
+                  <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#1C1D18] text-[#B5C200]">
                     On-Chain Registry
                   </span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0B1910] text-[#22FF77] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#1C1D18] text-[#B5C200] flex items-center justify-center">
                   <Users className="h-5 w-5" strokeWidth={1.75} />
                 </div>
               </div>
 
               <div className="py-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Your Status</span>
-                  <div className="text-xl font-bold text-[#E6F4EA]">
+                  <span className="text-xs text-[#9A9B94] block">Your Status</span>
+                  <div className="text-xl font-bold text-[#F2F2F2]">
                     {this.state.currentEvaluator.isVerified
                       ? 'APPROVED'
                       : this.state.currentEvaluator.isRegistered
                       ? 'PENDING'
                       : 'UNREGISTERED'}
                   </div>
-                  <span className="text-[11px] text-[#7A9984]">
+                  <span className="text-[11px] text-[#9A9B94]">
                     {this.state.currentEvaluator.isRegistered
                       ? this.state.currentEvaluator.name
                       : 'Submit form to register'}
                   </span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                   <ShieldCheck className="h-5 w-5" strokeWidth={1.5} />
                 </div>
               </div>
 
               <div className="pt-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#7A9984] block">Consensus Network</span>
-                  <div className="text-xl font-bold text-[#E6F4EA] tabular-nums">Ganache 5777</div>
-                  <span className="text-[11px] text-[#7A9984]">Ethereum EVM</span>
+                  <span className="text-xs text-[#9A9B94] block">Consensus Network</span>
+                  <div className="text-xl font-bold text-[#F2F2F2] tabular-nums">Ganache 5777</div>
+                  <span className="text-[11px] text-[#9A9B94]">Ethereum EVM</span>
                 </div>
-                <div className="h-10 w-10 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                   <Globe className="h-5 w-5" strokeWidth={1.5} />
                 </div>
               </div>
@@ -424,30 +424,30 @@ export default class Registration extends Component {
 
           {/* Current Evaluator Registered Status Display */}
           {this.state.currentEvaluator.isRegistered && (
-            <section className="bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-3 max-w-2xl">
-              <h3 className="text-sm font-bold text-[#E6F4EA]">
+            <section className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-6 space-y-3 max-w-2xl">
+              <h3 className="text-sm font-bold text-[#F2F2F2]">
                 Your On-Chain Accreditation Record
               </h3>
-              <div className="divide-y divide-[#163320] text-xs">
+              <div className="divide-y divide-[#222222] text-xs">
                 <div className="py-2 flex justify-between gap-4">
-                  <span className="text-[#7A9984]">Address</span>
-                  <span className="text-[#E6F4EA] font-bold tabular-nums break-all">{this.state.currentEvaluator.address}</span>
+                  <span className="text-[#9A9B94]">Address</span>
+                  <span className="text-[#F2F2F2] font-bold tabular-nums break-all">{this.state.currentEvaluator.address}</span>
                 </div>
                 <div className="py-2 flex justify-between gap-4">
-                  <span className="text-[#7A9984]">Name</span>
-                  <span className="text-[#E6F4EA] font-bold">{this.state.currentEvaluator.name}</span>
+                  <span className="text-[#9A9B94]">Name</span>
+                  <span className="text-[#F2F2F2] font-bold">{this.state.currentEvaluator.name}</span>
                 </div>
                 <div className="py-2 flex justify-between gap-4">
-                  <span className="text-[#7A9984]">Role</span>
-                  <span className="text-[#E6F4EA] font-medium">{this.state.currentEvaluator.profession}</span>
+                  <span className="text-[#9A9B94]">Role</span>
+                  <span className="text-[#F2F2F2] font-medium">{this.state.currentEvaluator.profession}</span>
                 </div>
                 <div className="py-2 flex justify-between gap-4">
-                  <span className="text-[#7A9984]">Credential ID</span>
-                  <span className="text-[#E6F4EA] font-bold tabular-nums">{this.state.currentEvaluator.idn}</span>
+                  <span className="text-[#9A9B94]">Credential ID</span>
+                  <span className="text-[#F2F2F2] font-bold tabular-nums">{this.state.currentEvaluator.idn}</span>
                 </div>
                 <div className="pt-2 flex justify-between gap-4">
-                  <span className="text-[#7A9984]">Verification Status</span>
-                  <span className={`font-bold ${this.state.currentEvaluator.isVerified ? 'text-[#22FF77]' : 'text-[#E6F4EA]'}`}>
+                  <span className="text-[#9A9B94]">Verification Status</span>
+                  <span className={`font-bold ${this.state.currentEvaluator.isVerified ? 'text-[#B5C200]' : 'text-[#F2F2F2]'}`}>
                     {this.state.currentEvaluator.isVerified ? 'Approved & Active' : 'Pending Admin Approval'}
                   </span>
                 </div>
@@ -459,22 +459,22 @@ export default class Registration extends Component {
           {this.state.isAdmin && this.state.evaluators.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#E6F4EA]">Registered Evaluators Ledger</h3>
-                <span className="text-xs text-[#7A9984] tabular-nums">Total: {this.state.evaluators.length}</span>
+                <h3 className="text-sm font-bold text-[#F2F2F2]">Registered Evaluators Ledger</h3>
+                <span className="text-xs text-[#9A9B94] tabular-nums">Total: {this.state.evaluators.length}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {this.state.evaluators.map((ev, i) => (
-                  <div key={i} className="bg-[#0A120D] border border-[#163320] p-4 rounded-xl text-xs space-y-1">
+                  <div key={i} className="bg-[#0B0B0B] border border-[#222222] p-4 rounded-xl text-xs space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-[#E6F4EA] font-bold">{ev.name || 'Unnamed Evaluator'}</span>
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${ev.isVerified ? 'bg-[#0B1910] text-[#22FF77]' : 'bg-[#070D09] text-[#7A9984]'}`}>
+                      <span className="text-[#F2F2F2] font-bold">{ev.name || 'Unnamed Evaluator'}</span>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${ev.isVerified ? 'bg-[#1C1D18] text-[#B5C200]' : 'bg-[#1C1D18] text-[#9A9B94]'}`}>
                         {ev.isVerified ? 'Verified' : 'Pending'}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#7A9984]">
+                    <div className="text-[11px] text-[#9A9B94]">
                       {ev.profession} • ID: {ev.idn}
                     </div>
-                    <div className="text-[11px] text-[#7A9984] truncate tabular-nums">
+                    <div className="text-[11px] text-[#9A9B94] truncate tabular-nums">
                       {ev.address}
                     </div>
                   </div>

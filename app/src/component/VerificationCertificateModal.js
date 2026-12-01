@@ -1,11 +1,11 @@
-// Cryptographic Verification Certificate Modal — Minimalist Audit Report
+// Cryptographic Verification Audit Report Modal (Export PDF / Print)
 import React, { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { showToast } from './Toast';
 
 /**
  * Verification Certificate Modal
- * Minimalist ISO/bank-style Audit Report for Ethereum + NLP verification outcomes.
+ * Executive 1-page A4 Verification Audit Report for Ethereum + NLP consensus outcomes.
  */
 export default function VerificationCertificateModal({
   isOpen,
@@ -67,38 +67,38 @@ export default function VerificationCertificateModal({
   const copyCertId = () => {
     navigator.clipboard.writeText(certId);
     setCopied(true);
-    showToast(`Certificate ID ${certId} copied`);
+    showToast(`Audit ID ${certId} copied`);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="print-modal-root fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#040805]/85 font-mono overflow-y-auto">
-      <div className="print-modal-dialog relative w-full max-w-3xl max-h-[95vh] overflow-y-auto bg-[#0A120D] border border-[#163320] rounded-xl p-4 sm:p-6 space-y-4">
+    <div className="print-modal-root fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#111111]/85 backdrop-blur-md font-mono overflow-y-auto">
+      <div className="print-modal-dialog relative w-full max-w-3xl max-h-[95vh] overflow-y-auto bg-[#1C1D18] border border-white/[0.08] rounded-[16px] p-4 sm:p-6 space-y-4">
         {/* Top Modal Controls (Hidden in Print) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#163320] pb-3 no-print text-xs">
-          <span className="text-[11px] font-bold text-[#7A9984] uppercase tracking-widest">
-            Verification Audit Report • Ready to Print
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3 no-print text-xs">
+          <span className="obs-eyebrow-active">
+            Verification Audit Report • Ready for PDF Export
           </span>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={copyCertId}
-              className="px-3 py-1.5 rounded-md border border-[#1E462B] text-[#E6F4EA] hover:border-[#22FF77] text-xs font-medium cursor-pointer transition-colors"
+              className="px-3 py-1.5 obs-btn-secondary text-xs cursor-pointer"
             >
               {copied ? 'Copied ID ✓' : 'Copy ID'}
             </button>
             <button
               onClick={handlePrint}
               type="button"
-              className="crt-btn-primary px-4 py-1.5 rounded-md transition-all cursor-pointer text-xs"
+              className="obs-btn-primary px-4 py-1.5 cursor-pointer text-xs"
             >
               Print / Export PDF
             </button>
             <button
               onClick={onClose}
               type="button"
-              className="text-[#7A9984] hover:text-[#E6F4EA] text-sm font-bold px-2 py-1 cursor-pointer"
+              className="text-[#9A9B94] hover:text-[#F2F2F2] text-sm font-bold px-2 py-1 cursor-pointer"
               title="Close"
             >
               ✕
@@ -106,62 +106,88 @@ export default function VerificationCertificateModal({
           </div>
         </div>
 
-        {/* Minimalist Audit Report Sheet */}
+        {/* Printable 1-Page A4 Executive Audit Report */}
         <div
           ref={certRef}
-          className="print-area print-area-paper bg-[#FFFFFF] text-[#0F172A] border border-[#CBD5E1] rounded-lg p-6 sm:p-8 print:p-5 space-y-5 print:space-y-3.5"
+          className="print-area bg-[#FFFFFF] text-[#111111] border border-[#CBD5E1] rounded-lg p-6 sm:p-8 print:p-5 space-y-5 print:space-y-3.5"
         >
-          {/* Formal Audit Header */}
-          <div className="flex flex-col sm:flex-row print:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#0F172A] pb-4 print:pb-3">
-            <div className="flex items-center gap-3.5">
-              <img
-                src="/logo.png"
-                alt="FactVerify Logo"
-                className="h-10 w-10 object-contain flex-shrink-0"
-              />
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#475569]">
-                  FactVerify Consensus Protocol
+          {/* Formal Header */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row print:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src="/logo.png"
+                  alt="FactVerify Logo"
+                  className="h-10 w-10 object-contain flex-shrink-0"
+                />
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B6C66]">
+                    FactVerify Consensus Protocol
+                  </div>
+                  <h1 className="font-display text-xl sm:text-2xl print:text-xl font-semibold !text-[#111111] tracking-[-0.03em]">
+                    Verification Audit Report
+                  </h1>
                 </div>
-                <h1 className="text-lg sm:text-xl print:text-lg font-bold !text-[#0F172A] tracking-tight">
-                  Verification Audit Report
-                </h1>
+              </div>
+
+              <div className="flex flex-col items-start sm:items-end print:items-end gap-1 text-[11px] tabular-nums">
+                <div className="inline-flex items-center gap-2 bg-[#111111] text-[#F2F2F2] px-2.5 py-1 rounded text-[10px] font-bold">
+                  <span className="text-[#B5C200]">ID</span>
+                  <span>{certId}</span>
+                </div>
+                <div className="text-[#4B5563]">
+                  Issued: <span className="font-semibold text-[#111111]">{timestamp}</span> · Claim #{id}
+                </div>
               </div>
             </div>
 
-            <div className="text-left sm:text-right print:text-right text-[11px] text-[#334155] space-y-0.5 tabular-nums">
-              <div>
-                <span className="text-[#64748B]">Document ID: </span>
-                <span className="font-bold text-[#0F172A]">{certId}</span>
-              </div>
-              <div>
-                <span className="text-[#64748B]">Issued: </span>
-                <span>{timestamp}</span>
-              </div>
-              <div>
-                <span className="text-[#64748B]">Record: </span>
-                <span className="font-semibold text-[#0F172A]">Claim #{id}</span>
-              </div>
+            {/* Split Design-Engineer Accent Rule */}
+            <div className="flex h-[2px] w-full overflow-hidden rounded-full">
+              <div className="w-1/3 bg-[#B5C200]" />
+              <div className="w-2/3 bg-[#111111]" />
             </div>
           </div>
 
-          {/* Subject Statement */}
-          <div className="space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-              Evaluated Claim Statement
+          {/* Executive Claim + Verdict Summary Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-4 items-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-4 print:p-3">
+            <div className="sm:col-span-8 print:col-span-8 space-y-1.5 border-l-[3px] border-[#B5C200] pl-3.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6B6C66]">
+                Evaluated Claim Statement
+              </div>
+              <p className="font-display text-sm sm:text-base print:text-sm font-semibold text-[#111111] leading-snug break-words">
+                {headline}
+              </p>
+              <div className="text-[11px] text-[#4B5563]">
+                Source: <span className="font-medium text-[#111111]">{source || 'Direct Submission'}</span>
+              </div>
             </div>
-            <p className="text-sm sm:text-base print:text-sm font-bold text-[#0F172A] leading-snug border-l-2 border-[#0F172A] pl-3 py-0.5">
-              {headline}
-            </p>
+
+            <div className="sm:col-span-4 print:col-span-4 flex flex-col items-start sm:items-end print:items-end justify-center gap-1.5 sm:border-l print:border-l border-[#E2E8F0] sm:pl-4 print:pl-4">
+              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6B6C66]">
+                Final Verdict
+              </span>
+              <div className="font-display text-2xl print:text-xl font-bold text-[#111111] tabular-nums leading-none">
+                {synthAuth}%
+              </div>
+              <span
+                className={`inline-block px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
+                  isFinalAuthentic
+                    ? 'bg-[#B5C200] text-[#111111]'
+                    : 'bg-[#FEF2F2] text-[#991B1B] border border-[#FCA5A5]'
+                }`}
+              >
+                {isFinalAuthentic ? 'Verified Authentic' : 'Flagged Misinformation'}
+              </span>
+            </div>
           </div>
 
           {/* Optional Evidence Image */}
           {image && (
-            <div className="max-h-36 print:max-h-24 overflow-hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center p-2">
+            <div className="max-h-32 print:max-h-24 overflow-hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center p-1.5">
               <img
                 src={image}
                 alt="Verified evidence"
-                className="max-h-32 print:max-h-20 object-contain w-full"
+                className="max-h-28 print:max-h-20 object-contain w-full"
                 onError={(e) => {
                   e.target.style.display = 'none';
                 }}
@@ -169,113 +195,114 @@ export default function VerificationCertificateModal({
             </div>
           )}
 
-          {/* Structured Key-Value Audit Ledger Table */}
-          <div className="border border-[#CBD5E1] rounded overflow-hidden text-xs">
+          {/* 3-Column Top-Bordered Dual-Consensus Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 pt-1">
+            <div className="border-t-2 border-[#111111] pt-2.5 space-y-0.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6C66]">
+                01 / Human L1 (50%)
+              </div>
+              <div className="font-display text-lg print:text-base font-bold text-[#111111] tabular-nums">
+                {humanAuthPct}% Authentic
+              </div>
+              <div className="text-[11px] text-[#4B5563] tabular-nums">
+                {voteCount} Real / {fakeCount} Fake ({totalVotes} total)
+              </div>
+            </div>
+
+            <div className="border-t-2 border-[#B5C200] pt-2.5 space-y-0.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6C66]">
+                02 / Transformer NLP (50%)
+              </div>
+              <div className="font-display text-lg print:text-base font-bold text-[#111111] tabular-nums">
+                {aiAnalysis.authentic_percentage || 50}% Authentic
+              </div>
+              <div className="text-[11px] text-[#4B5563] tabular-nums">
+                Confidence: {nlpConfidence}% ({aiAnalysis.prediction || 'Real'})
+              </div>
+            </div>
+
+            <div className="border-t-2 border-[#111111] pt-2.5 space-y-0.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B6C66]">
+                03 / Settlement Rule
+              </div>
+              <div className="font-display text-lg print:text-base font-bold text-[#111111] tabular-nums">
+                {synthAuth}% Index
+              </div>
+              <div className="text-[11px] text-[#4B5563]">
+                0.50 × L1 + 0.50 × NLP
+              </div>
+            </div>
+          </div>
+
+          {/* Cryptographic & Storage Audit Table */}
+          <div className="border border-[#E2E8F0] rounded overflow-hidden text-xs">
             <table className="w-full border-collapse text-left">
               <tbody className="divide-y divide-[#E2E8F0]">
                 <tr className="bg-[#F8FAFC]">
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569] w-44">
-                    Source Origin
+                  <th className="py-2 px-3 font-semibold text-[#4B5563] w-44">
+                    Execution Network
                   </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A] break-all">
-                    {source || 'Direct Submission'}
-                  </td>
-                </tr>
-                <tr>
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
-                    Blockchain Network
-                  </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A]">
+                  <td className="py-2 px-3 text-[#111111]">
                     Ethereum EVM (Ganache L1 • Chain 5777)
                   </td>
                 </tr>
+                <tr>
+                  <th className="py-2 px-3 font-semibold text-[#4B5563]">
+                    Smart Contract
+                  </th>
+                  <td className="py-2 px-3 text-[#111111] tabular-nums break-all">
+                    {contractAddress || '0xfc90a2c20B694fa50583F6E6944D7D369e965205'}
+                  </td>
+                </tr>
                 <tr className="bg-[#F8FAFC]">
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
+                  <th className="py-2 px-3 font-semibold text-[#4B5563]">
                     IPFS Evidence CID
                   </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A] font-medium break-all">
+                  <td className="py-2 px-3 text-[#111111] font-medium break-all">
                     {ipfsCid}
                   </td>
                 </tr>
                 <tr>
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
-                    Human Consensus (50%)
+                  <th className="py-2 px-3 font-semibold text-[#4B5563]">
+                    Notarization Standard
                   </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A] tabular-nums">
-                    <span className="font-bold">{humanAuthPct}% Authentic</span>
-                    <span className="text-[#64748B] ml-2">
-                      ({voteCount} Real / {fakeCount} Fake · {totalVotes} total votes)
-                    </span>
-                  </td>
-                </tr>
-                <tr className="bg-[#F8FAFC]">
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
-                    Transformer NLP (50%)
-                  </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A] tabular-nums">
-                    <span className="font-bold">
-                      {aiAnalysis.authentic_percentage || 50}% Authentic
-                    </span>
-                    <span className="text-[#64748B] ml-2">
-                      (Confidence: {nlpConfidence}% · {aiAnalysis.prediction || 'Real'})
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
-                    Hybrid Synthesis Index
-                  </th>
-                  <td className="py-2.5 px-3.5 text-[#0F172A] font-bold tabular-nums">
-                    {synthAuth}% (50% Human + 50% AI)
-                  </td>
-                </tr>
-                <tr className="bg-[#F8FAFC]">
-                  <th className="py-2.5 px-3.5 font-semibold text-[#475569]">
-                    Final Audit Verdict
-                  </th>
-                  <td className="py-2.5 px-3.5">
-                    <span
-                      className={`inline-block px-2.5 py-0.5 rounded text-[11px] font-bold uppercase border ${
-                        isFinalAuthentic
-                          ? 'bg-[#ECFDF5] text-[#065F46] border-[#6EE7B7]'
-                          : 'bg-[#FEF2F2] text-[#991B1B] border-[#FCA5A5]'
-                      }`}
-                    >
-                      {isFinalAuthentic ? 'Verified Authentic' : 'Flagged Misinformation'}
-                    </span>
+                  <td className="py-2 px-3 text-[#111111]">
+                    SHA-256 Content Hash · EIP-1193 Evaluator Signatures
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          {/* Bottom QR Verification & Attestation Block */}
-          <div className="flex flex-col sm:flex-row print:flex-row items-start sm:items-center justify-between gap-4 pt-2 border-t border-[#CBD5E1]">
+          {/* Bottom QR Verification & Attestation Footer */}
+          <div className="flex flex-col sm:flex-row print:flex-row items-start sm:items-center justify-between gap-4 pt-3 border-t border-[#CBD5E1]">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="p-1.5 border border-[#CBD5E1] rounded bg-[#FFFFFF] flex-shrink-0">
+              <div className="p-1.5 border border-[#111111] rounded bg-[#FFFFFF] flex-shrink-0">
                 <QRCodeSVG
                   value={verificationPayload}
-                  size={68}
+                  size={66}
                   level="M"
                   bgColor="#FFFFFF"
-                  fgColor="#0F172A"
+                  fgColor="#111111"
                   includeMargin={false}
                 />
               </div>
-              <div className="text-[11px] text-[#475569] space-y-0.5 min-w-0">
-                <div className="font-bold text-[#0F172A] uppercase tracking-wider text-[10px]">
+              <div className="text-[11px] text-[#4B5563] space-y-0.5 min-w-0">
+                <div className="font-bold text-[#111111] uppercase tracking-wider text-[10px]">
                   Cryptographic Audit Verification
                 </div>
-                <div>Scan QR code to inspect on-chain settlement metadata.</div>
-                <div className="text-[10px] text-[#64748B] truncate max-w-sm tabular-nums">
-                  Contract: {contractAddress || '0xfc90a2c20B694fa50583F6E6944D7D369e965205'}
+                <div>Scan QR code to inspect on-chain settlement &amp; IPFS metadata.</div>
+                <div className="text-[10px] text-[#6B6C66] tabular-nums">
+                  Record Hash: {certId}
                 </div>
               </div>
             </div>
 
-            <div className="text-[10px] text-[#64748B] sm:text-right print:text-right flex-shrink-0">
-              <div className="font-semibold text-[#0F172A]">FactVerify Consensus Core</div>
-              <div>SHA-256 Notarized Audit Record</div>
+            <div className="text-[10px] text-[#4B5563] sm:text-right print:text-right flex-shrink-0 space-y-0.5">
+              <div className="font-bold text-[#111111] uppercase tracking-wider">
+                FactVerify Consensus Core
+              </div>
+              <div>Official Decentralized Audit Record</div>
             </div>
           </div>
         </div>

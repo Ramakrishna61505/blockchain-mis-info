@@ -4,21 +4,25 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        mono: ['"JetBrains Mono"', 'monospace'],
-        sans: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        canvas: '#040805',
-        sidebar: '#070D09',
-        surface: '#0A120D',
-        hairline: '#163320',
-        phosphor: '#22FF77',
-        amberTerm: '#F59E0B',
-        sage: '#7A9984',
-        mutedPerm: '#4B6B55',
+        canvas: '#111111',
+        cardOlive: '#1C1D18',
+        onyx: '#0B0B0B',
+        chartreuse: {
+          DEFAULT: '#B5C200',
+          hover: '#C7D600',
+          moss: '#7E8700',
+        },
+        offWhite: '#F2F2F2',
+        ash: '#9A9B94',
+        dimSlate: '#6B6C66',
+        inputBorder: '#2A2B26',
       },
       letterSpacing: {
-        tightTitle: '-0.02em',
+        tightTitle: '-0.03em',
       },
     },
   },

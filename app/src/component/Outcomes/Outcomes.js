@@ -114,7 +114,7 @@ export default class Result extends Component {
 
     if (!web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Loading Ethereum consensus records..." />
         </div>
@@ -137,7 +137,7 @@ export default class Result extends Component {
     });
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#040805] text-[#E6F4EA] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
@@ -150,16 +150,16 @@ export default class Result extends Component {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A9984]">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Ethereum Smart Contract Results
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#E6F4EA] mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
                 Consensus Verification Ledger
               </h1>
             </div>
             <Link
               to="/Final_Outcomes"
-              className="bg-[#0A120D] hover:bg-[#070D09] border border-[#163320] text-[#E6F4EA] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
+              className="bg-[#0B0B0B] hover:bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto"
             >
               <span>View Dual AI Analysis</span>
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -170,19 +170,19 @@ export default class Result extends Component {
           {!isElStarted && !isElEnded ? (
             <NotInit />
           ) : isElStarted && !isElEnded ? (
-            <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] rounded-xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5 max-w-xl">
-                <span className="inline-block px-2.5 py-0.5 rounded bg-[#0B1910] text-[#22FF77] text-[11px] font-bold">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#1C1D18] text-[#B5C200] text-[11px] font-bold">
                   Round Active
                 </span>
-                <h2 className="text-xl font-bold text-[#E6F4EA]">Evaluation Round In Progress</h2>
-                <p className="text-xs text-[#7A9984]">
+                <h2 className="text-xl font-bold text-[#F2F2F2]">Evaluation Round In Progress</h2>
+                <p className="text-xs text-[#9A9B94]">
                   Evaluators are currently inspecting and voting on claims. Final tallies lock when the Administrator concludes this session.
                 </p>
               </div>
               <Link
                 to="/Voting"
-                className="bg-[#22FF77] hover:bg-[#3DFF88] text-[#040805] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors flex-shrink-0"
+                className="bg-[#B5C200] hover:bg-[#C7D600] text-[#111111] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors flex-shrink-0"
               >
                 Go to Active Voting
               </Link>
@@ -190,43 +190,43 @@ export default class Result extends Component {
           ) : !isElStarted && isElEnded ? (
             <>
               {/* Obsidian Summary Metrics Banner */}
-              <div className="bg-[#070D09] border border-[#163320] text-[#E6F4EA] rounded-xl p-6 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#163320] gap-4 lg:gap-0">
+              <div className="bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] rounded-xl p-6 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#222222] gap-4 lg:gap-0">
                 <div className="lg:pr-6 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#7A9984] block">Total Claims</span>
-                    <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{totalArticles}</span>
+                    <span className="text-xs text-[#9A9B94] block">Total Claims</span>
+                    <span className="text-2xl font-bold tabular-nums text-[#F2F2F2]">{totalArticles}</span>
                   </div>
-                  <div className="h-9 w-9 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                     <FileText className="h-4 w-4" strokeWidth={1.5} />
                   </div>
                 </div>
 
                 <div className="pt-3 lg:pt-0 lg:px-6 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#7A9984] block">Verified Authentic</span>
-                    <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{verifiedCount}</span>
+                    <span className="text-xs text-[#9A9B94] block">Verified Authentic</span>
+                    <span className="text-2xl font-bold tabular-nums text-[#F2F2F2]">{verifiedCount}</span>
                   </div>
-                  <div className="h-9 w-9 rounded-full bg-[#0B1910] text-[#22FF77] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-full bg-[#1C1D18] text-[#B5C200] flex items-center justify-center">
                     <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                   </div>
                 </div>
 
                 <div className="pt-3 lg:pt-0 lg:px-6 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#7A9984] block">Flagged Misinfo</span>
-                    <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{fakeCount}</span>
+                    <span className="text-xs text-[#9A9B94] block">Flagged Misinfo</span>
+                    <span className="text-2xl font-bold tabular-nums text-[#F2F2F2]">{fakeCount}</span>
                   </div>
-                  <div className="h-9 w-9 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                     <AlertTriangle className="h-4 w-4" strokeWidth={1.5} />
                   </div>
                 </div>
 
                 <div className="pt-3 lg:pt-0 lg:pl-6 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#7A9984] block">Total Votes Cast</span>
-                    <span className="text-2xl font-bold tabular-nums text-[#E6F4EA]">{totalEvaluations}</span>
+                    <span className="text-xs text-[#9A9B94] block">Total Votes Cast</span>
+                    <span className="text-2xl font-bold tabular-nums text-[#F2F2F2]">{totalEvaluations}</span>
                   </div>
-                  <div className="h-9 w-9 rounded-full bg-[#0A120D] border border-[#163320] text-[#E6F4EA] flex items-center justify-center">
+                  <div className="h-9 w-9 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                     <Activity className="h-4 w-4" strokeWidth={1.5} />
                   </div>
                 </div>
@@ -234,15 +234,15 @@ export default class Result extends Component {
 
               {/* Search & Segmented Filter Bar */}
               {newss.length > 0 && (
-                <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
-                  <div className="flex p-1 bg-[#070D09] rounded-lg border border-[#163320]">
+                <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 text-xs">
+                  <div className="flex p-1 bg-[#1C1D18] rounded-lg border border-[#222222]">
                     <button
                       type="button"
                       onClick={() => this.setState({ activeFilter: 'all' })}
                       className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                         this.state.activeFilter === 'all'
-                          ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
-                          : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
+                          ? 'bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]'
+                          : 'text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent'
                       }`}
                     >
                       All ({newss.length})
@@ -252,8 +252,8 @@ export default class Result extends Component {
                       onClick={() => this.setState({ activeFilter: 'authentic' })}
                       className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                         this.state.activeFilter === 'authentic'
-                          ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
-                          : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
+                          ? 'bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]'
+                          : 'text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent'
                       }`}
                     >
                       Authentic ({verifiedCount})
@@ -263,8 +263,8 @@ export default class Result extends Component {
                       onClick={() => this.setState({ activeFilter: 'misinfo' })}
                       className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer tabular-nums ${
                         this.state.activeFilter === 'misinfo'
-                          ? 'bg-[#0A120D] text-[#E6F4EA] border border-[#163320]'
-                          : 'text-[#7A9984] hover:text-[#E6F4EA] border border-transparent'
+                          ? 'bg-[#0B0B0B] text-[#F2F2F2] border border-[#222222]'
+                          : 'text-[#9A9B94] hover:text-[#F2F2F2] border border-transparent'
                       }`}
                     >
                       Misinfo ({fakeCount})
@@ -272,13 +272,13 @@ export default class Result extends Component {
                   </div>
 
                   <div className="relative min-w-[240px]">
-                    <Search className="h-3.5 w-3.5 text-[#7A9984] absolute left-3 top-2.5" strokeWidth={1.5} />
+                    <Search className="h-3.5 w-3.5 text-[#9A9B94] absolute left-3 top-2.5" strokeWidth={1.5} />
                     <input
                       type="text"
                       value={this.state.searchQuery}
                       onChange={(e) => this.setState({ searchQuery: e.target.value })}
                       placeholder="Search headline, source, or ID..."
-                      className="w-full bg-[#0A120D] border border-[#163320] focus:border-[#22FF77] text-[#E6F4EA] placeholder-[#7A9984] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
+                      className="w-full bg-[#0B0B0B] border border-[#222222] focus:border-[#B5C200] text-[#F2F2F2] placeholder-[#5A655D] rounded-lg pl-8 pr-3 py-2 text-xs outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -286,7 +286,7 @@ export default class Result extends Component {
 
               {/* Finalized Outcome Cards */}
               {newss.length === 0 ? (
-                <div className="bg-[#0A120D] border border-[#163320] rounded-xl p-12 text-center text-[#7A9984] text-xs">
+                <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-12 text-center text-[#9A9B94] text-xs">
                   No claims recorded in smart contract memory.
                 </div>
               ) : (
@@ -315,11 +315,11 @@ export default class Result extends Component {
                       return (
                         <article
                           key={news.id}
-                          className="bg-[#0A120D] border border-[#163320] rounded-xl p-6 space-y-4"
+                          className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-6 space-y-4"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2 text-[#7A9984]">
-                              <span className="font-bold text-[#E6F4EA] tabular-nums">
+                            <div className="flex items-center gap-2 text-[#9A9B94]">
+                              <span className="font-bold text-[#F2F2F2] tabular-nums">
                                 CLAIM #{String(news.id).padStart(4, '0')}
                               </span>
                               <span>•</span>
@@ -328,57 +328,57 @@ export default class Result extends Component {
                             <span
                               className={`px-2.5 py-1 rounded-md text-[11px] font-bold ${
                                 isTie
-                                  ? 'bg-[#070D09] text-[#7A9984]'
+                                  ? 'bg-[#1C1D18] text-[#9A9B94]'
                                   : isAuthentic
-                                  ? 'bg-[#0B1910] text-[#22FF77]'
-                                  : 'bg-[#22FF77] text-[#040805]'
+                                  ? 'bg-[#1C1D18] text-[#B5C200]'
+                                  : 'bg-[#B5C200] text-[#111111]'
                               }`}
                             >
                               {isTie ? 'Split / Inconclusive' : isAuthentic ? 'Verified Authentic' : 'Flagged Misinformation'}
                             </span>
                           </div>
 
-                          <h3 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#E6F4EA]">
+                          <h3 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#F2F2F2]">
                             {news.parsed.headline}
                           </h3>
 
                           {news.parsed.body && (
-                            <p className="max-w-2xl text-xs text-[#7A9984] line-clamp-2">
+                            <p className="max-w-2xl text-xs text-[#9A9B94] line-clamp-2">
                               {news.parsed.body}
                             </p>
                           )}
 
                           {/* Visual Consensus Ratio Bar */}
                           <div className="space-y-1.5 pt-1">
-                            <div className="flex justify-between text-[11px] text-[#7A9984] tabular-nums">
+                            <div className="flex justify-between text-[11px] text-[#9A9B94] tabular-nums">
                               <span>
-                                Authentic: <strong className="text-[#E6F4EA]">{news.voteCount} ({authPct}%)</strong>
+                                Authentic: <strong className="text-[#F2F2F2]">{news.voteCount} ({authPct}%)</strong>
                               </span>
                               <span>
-                                Misinfo: <strong className="text-[#E6F4EA]">{news.fakeCount} ({fakePct}%)</strong>
+                                Misinfo: <strong className="text-[#F2F2F2]">{news.fakeCount} ({fakePct}%)</strong>
                               </span>
                             </div>
-                            <div className="w-full h-2 rounded-full bg-[#070D09] overflow-hidden flex border border-[#163320]">
+                            <div className="w-full h-2 rounded-full bg-[#1C1D18] overflow-hidden flex border border-[#222222]">
                               <div
-                                className="h-full bg-[#22FF77] transition-all duration-300"
+                                className="h-full bg-[#B5C200] transition-all duration-300"
                                 style={{ width: `${total > 0 ? authPct : 50}%` }}
                               />
                               <div
-                                className="h-full bg-[#22FF77] transition-all duration-300"
+                                className="h-full bg-[#B5C200] transition-all duration-300"
                                 style={{ width: `${total > 0 ? fakePct : 50}%` }}
                               />
                             </div>
                           </div>
 
-                          <div className="pt-2 border-t border-[#163320] flex items-center justify-between gap-3">
-                            <span className="text-[11px] text-[#7A9984] tabular-nums">
+                          <div className="pt-2 border-t border-[#222222] flex items-center justify-between gap-3">
+                            <span className="text-[11px] text-[#9A9B94] tabular-nums">
                               Total Votes: {total}
                             </span>
 
                             <button
                               type="button"
                               onClick={() => this.openCertificate(news)}
-                              className="bg-[#0A120D] hover:bg-[#070D09] border border-[#163320] text-[#E6F4EA] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                              className="bg-[#0B0B0B] hover:bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                             >
                               View Certificate (QR)
                             </button>
