@@ -58,7 +58,7 @@ export function PageTransition({ children }) {
   return (
     <>
       {isNavigating && (
-        <div className="fixed inset-0 md:left-60 z-40 bg-[#111111]/85 backdrop-blur-md flex items-center justify-center pointer-events-none no-print font-mono animate-fade-in">
+        <div className="fixed inset-0 md:left-60 z-40 bg-[#111111]/85 backdrop-blur-md flex items-center justify-center pointer-events-none no-print font-sans animate-fade-in">
           <div className="obs-card px-5 py-3.5 flex items-center gap-3">
             <img src="/logo.png" alt="FactVerify" className="h-5 w-5 object-contain obsidian-logo" />
             <span className="h-4 w-4 rounded-full border-2 border-[#2A2B26] border-t-[#B5C200] animate-spin" />

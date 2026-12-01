@@ -35,7 +35,7 @@ export default function ConfirmModal({
   const isVerdictAuthentic = verdict === 'AUTHENTIC' || verdict?.toLowerCase().includes('authentic');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/85 font-mono">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/85 font-sans">
       <div
         className="bg-[#0B0B0B] border border-[#222222] rounded-xl max-w-lg w-full p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}

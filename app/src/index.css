@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --obs-canvas: #111111;
@@ -21,23 +22,33 @@
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 
 body {
   background-color: #111111;
   color: #F2F2F2;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.08;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #B5C200;
+  outline-offset: 2px;
 }
 
 .tabular-nums {
@@ -50,7 +61,7 @@ h1, h2, h3, .font-display {
 
 /* Architectural Design-Engineer Surfaces */
 .obs-ambient-glow {
-  background-image: radial-gradient(circle at 75% 55%, rgba(181, 194, 0, 0.12), transparent 60%);
+  background-image: radial-gradient(circle at 75% 45%, rgba(181, 194, 0, 0.11), transparent 58%);
 }
 
 .obs-card {
@@ -58,18 +69,35 @@ h1, h2, h3, .font-display {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.obs-card-hover {
+  background-color: rgba(36, 38, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+
+.obs-card-hover:hover {
+  border-color: rgba(181, 194, 0, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(181, 194, 0, 0.06);
 }
 
 .obs-window {
   background-color: #0B0B0B;
   border: 1px solid #222222;
   border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
 .obs-accent-card {
   background-color: #B5C200;
   color: #111111;
   border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(181, 194, 0, 0.16);
 }
 
 .obs-eyebrow {
@@ -94,12 +122,19 @@ h1, h2, h3, .font-display {
   background-color: #B5C200;
   color: #111111;
   border-radius: 10px;
-  font-weight: 700;
-  transition: background-color 0.15s ease;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 .obs-btn-primary:hover:not(:disabled) {
   background-color: #C7D600;
+  box-shadow: 0 6px 20px rgba(181, 194, 0, 0.22);
+}
+
+.obs-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .obs-btn-secondary {
@@ -107,12 +142,19 @@ h1, h2, h3, .font-display {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #F2F2F2;
   border-radius: 10px;
-  font-weight: 600;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
 .obs-btn-secondary:hover:not(:disabled) {
   border-color: #B5C200;
+  background-color: rgba(181, 194, 0, 0.06);
+}
+
+.obs-btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
 .obs-top-rule {
@@ -124,14 +166,19 @@ h1, h2, h3, .font-display {
   filter: brightness(0) invert(0.95);
 }
 
-/* Animations */
+/* Orchestrated Motion */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes pageFadeIn {
-  from { opacity: 0.35; }
+  from { opacity: 0.4; }
   to { opacity: 1; }
 }
 
@@ -141,8 +188,17 @@ h1, h2, h3, .font-display {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+.animate-reveal {
+  animation: cardReveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 100ms; }
+.stagger-3 { animation-delay: 160ms; }
+.stagger-4 { animation-delay: 220ms; }
 
 .animate-page-enter {
   animation: pageFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -158,6 +214,17 @@ h1, h2, h3, .font-display {
   background: linear-gradient(90deg, #0B0B0B 25%, #1C1D18 50%, #0B0B0B 75%);
   background-size: 200% 100%;
   animation: shimmerSweep 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-reveal,
+  .animate-page-enter,
+  .obs-card-hover {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* Print stylesheet for Minimalist Audit Reports */

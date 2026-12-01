@@ -72,7 +72,7 @@ export default function VerificationCertificateModal({
   };
 
   return (
-    <div className="print-modal-root fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#111111]/85 backdrop-blur-md font-mono overflow-y-auto">
+    <div className="print-modal-root fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-[#111111]/85 backdrop-blur-md font-sans overflow-y-auto">
       <div className="print-modal-dialog relative w-full max-w-3xl max-h-[95vh] overflow-y-auto bg-[#1C1D18] border border-white/[0.08] rounded-[16px] p-4 sm:p-6 space-y-4">
         {/* Top Modal Controls (Hidden in Print) */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3 no-print text-xs">

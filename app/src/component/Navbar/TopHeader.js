@@ -4,7 +4,7 @@ import { showToast } from '../Toast';
 
 export default function TopHeader({
   account,
-  tickerText = '1 VERDICT = 50% ETH_L1 + 50% NLP_CORE',
+  tickerText = 'Ethereum Consensus + Offline NLP',
   badgeText,
   onSwitchWallet,
 }) {
@@ -53,41 +53,44 @@ export default function TopHeader({
   };
 
   return (
-    <header className="w-full border-b border-white/[0.08] bg-[#111111] px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 font-mono no-print">
-      {/* Left: Live Token / Consensus Ticker + System Health */}
-      <div className="flex flex-wrap items-center gap-2.5 text-xs">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1C1D18] border border-[#7E8700]/50 text-[#B5C200] font-bold text-[11px] tabular-nums">
+    <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111111]/85 backdrop-blur-md px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 font-sans no-print">
+      {/* Left: Network & Engine Status */}
+      <div className="flex flex-wrap items-center gap-3 text-xs">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B5C200] font-mono">
           <span className="h-1.5 w-1.5 rounded-full bg-[#B5C200]" />
-          <span>L1: 5777</span>
+          <span>Ethereum L1</span>
         </div>
+
+        <span className="text-white/[0.12]">/</span>
 
         <div
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold tabular-nums ${nlpOnline
-            ? 'bg-[#1C1D18] border border-[#7E8700]/50 text-[#B5C200]'
-            : 'bg-[#0B0B0B] text-[#9A9B94] border border-[#222222]'
-            }`}
+          className={`inline-flex items-center gap-1.5 text-[11px] font-medium font-mono ${
+            nlpOnline ? 'text-[#F2F2F2]' : 'text-[#6B6C66]'
+          }`}
         >
-          <span>NLP: {nlpOnline === null ? '...' : nlpOnline ? '5000' : 'OFFLINE'}</span>
+          <span>NLP Engine: {nlpOnline === null ? 'Checking' : nlpOnline ? 'Online' : 'Offline'}</span>
         </div>
 
-        <span className="text-[#F2F2F2] font-medium tracking-tight tabular-nums hidden md:inline">
-          {tickerText}
-        </span>
+        {tickerText && (
+          <span className="text-[#9A9B94] font-normal tracking-tight hidden md:inline border-l border-white/[0.08] pl-3">
+            {tickerText}
+          </span>
+        )}
 
         {badgeText && (
-          <span className="hidden lg:inline-block text-[11px] text-[#6B6C66] border-l border-white/[0.08] pl-2.5">
+          <span className="hidden lg:inline-block text-[11px] text-[#6B6C66] border-l border-white/[0.08] pl-3">
             {badgeText}
           </span>
         )}
       </div>
 
-      {/* Right: Obsidian Wallet Pill + Compact Utility Button */}
+      {/* Right: Wallet Controls */}
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={handleSwitch}
           title="Switch MetaMask Wallet"
-          className="obs-btn-secondary px-3.5 py-2 text-xs flex items-center gap-2 cursor-pointer tabular-nums"
+          className="obs-btn-secondary px-3.5 py-2 text-xs flex items-center gap-2 cursor-pointer font-mono tabular-nums"
         >
           <span className="h-2 w-2 rounded-full bg-[#B5C200]" />
           <span>

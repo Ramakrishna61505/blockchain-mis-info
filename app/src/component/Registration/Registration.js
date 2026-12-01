@@ -232,19 +232,19 @@ export default class Registration extends Component {
 
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Loading Evaluator Registry..." />
         </div>
       );
     }
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
           account={this.state.account}
-          tickerText={`REGISTERED_EVALUATORS = ${this.state.evaluators.length} • GANACHE (5777)`}
+          tickerText={`Registered Evaluators: ${this.state.evaluators.length}`}
           badgeText="ACCREDITATION"
           onSwitchWallet={this.switchMetaMaskAccount}
         />
@@ -256,7 +256,7 @@ export default class Registration extends Component {
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Identity & Credentials
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                 Evaluator Accreditation
               </h1>
             </div>
@@ -412,7 +412,7 @@ export default class Registration extends Component {
               <div className="pt-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs text-[#9A9B94] block">Consensus Network</span>
-                  <div className="text-xl font-bold text-[#F2F2F2] tabular-nums">Ganache 5777</div>
+                  <div className="text-xl font-bold text-[#F2F2F2] font-display">Ethereum L1</div>
                   <span className="text-[11px] text-[#9A9B94]">Ethereum EVM</span>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
@@ -502,95 +502,4 @@ export default class Registration extends Component {
       </div>
     );
   }
-}
-export function loadCurrentEvaluator(evaluator, isRegistered) {
-  return (
-    <>
-      <div className={'container-item bg-sky-600'}>
-        <center className="text-white font-semibold text-lg">
-          Your Registered Info
-        </center>
-      </div>
-      <div className={'container-list bg-slate-900 text-sky-600'}>
-        <table className="overflow-scroll">
-          <tr>
-            <th>Your Account Address :</th>
-            <td>{evaluator.address}</td>
-          </tr>
-          <tr>
-            <th>Your Name :</th>
-            <td>{evaluator.name}</td>
-          </tr>
-          <tr>
-          <th>Your Profession :</th>
-          <td>{evaluator.profession}</td>
-        </tr>
-          <tr>
-            <th>Your Id :</th>
-            <td>{evaluator.idn}</td>
-          </tr>
-          <tr>
-            <th>Verify news: </th>
-            <td>{evaluator.hasVoted ? 'True' : 'False'}</td>
-          </tr>
-          <tr>
-            <th>Verified by News Publisher: </th>
-            <td>{evaluator.isVerified ? 'True' : 'False'}</td>
-          </tr>
-          <tr>
-            <th>Registered</th>
-            <td>{evaluator.isRegistered ? 'True' : 'False'}</td>
-          </tr>
-        </table>
-      </div>
-    </>
-  );
-}
-export function loadAllEvaluators(evaluators) {
-  const renderAllEvaluators = (evaluator) => {
-    return (
-      <>
-        <div className="container-list bg-slate-900 text-sky-600">
-          <table>
-            <tr>
-              <th>Account address</th>
-              <td>{evaluator.address}</td>
-            </tr>
-            <tr>
-              <th>Name</th>
-              <td>{evaluator.name}</td>
-            </tr>
-            <tr>
-            <th>Profession</th>
-            <td>{evaluator.profession}</td>
-          </tr>
-            <tr>
-              <th>ID</th>
-              <td>{evaluator.idn}</td>
-            </tr>
-            <tr>
-              <th>Verify news</th>
-              <td>{evaluator.hasVoted ? 'True' : 'False'}</td>
-            </tr>
-            <tr>
-              <th>Verified by News Publisher</th>
-              <td>{evaluator.isVerified ? 'True' : 'False'}</td>
-            </tr>
-            <tr>
-              <th>Registered</th>
-              <td>{evaluator.isRegistered ? 'True' : 'False'}</td>
-            </tr>
-          </table>
-        </div>
-      </>
-    );
-  };
-  return (
-    <>
-      <div className="container-item bg-sky-600 text-white font-semibold text-lg">
-        <center>List of evaluators</center>
-      </div>
-      {evaluators.map(renderAllEvaluators)}
-    </>
-  );
 }

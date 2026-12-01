@@ -17,13 +17,13 @@ const AdminOnly = (props) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4 font-mono">
+    <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4 font-sans">
       <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl p-8 max-w-lg w-full space-y-5">
         <span className="inline-block px-2.5 py-1 rounded-md bg-[#B5C200] text-[#111111] text-[11px] font-bold uppercase tracking-wider">
           Access Control • Root Only
         </span>
 
-        <h2 className="text-xl font-bold text-[#F2F2F2] tracking-[-0.02em]">
+        <h2 className="font-display text-xl font-medium text-[#F2F2F2] tracking-[-0.03em]">
           {props.page || "Root Administrator Required"}
         </h2>
 

@@ -57,23 +57,23 @@ const SAMPLE_CLAIMS = [
 
 const PIPELINE_STAGES = [
   {
-    eyebrow: '01 / INGESTION',
+    eyebrow: 'INGESTION',
     title: 'Multi-Source Claim Parsing',
     summary:
-      'Extract raw claims, web URLs, or PDF/DOCX/TXT files and anchor payloads to deterministic IPFS CIDs.',
+      'Extract raw claims, web URLs, or PDF/DOCX/TXT files and anchor payloads to deterministic IPFS identifiers.',
     connector: 'INGEST',
     active: false,
   },
   {
-    eyebrow: '02 / INFERENCE',
+    eyebrow: 'INFERENCE',
     title: 'Offline Transformer NLP',
     summary:
-      'Local FastAPI inference computes credibility confidence and XAI linguistic risk heuristics on port 5000.',
+      'Local FastAPI inference computes credibility confidence and explainable linguistic risk heuristics.',
     connector: 'INFER',
     active: false,
   },
   {
-    eyebrow: '03 / CONSENSUS',
+    eyebrow: 'CONSENSUS',
     title: 'ZK-Shielded L1 Voting',
     summary:
       'Accredited evaluators cast per-article votes via MetaMask with optional zero-knowledge nullifiers.',
@@ -81,7 +81,7 @@ const PIPELINE_STAGES = [
     active: false,
   },
   {
-    eyebrow: '04 / SETTLEMENT',
+    eyebrow: 'SETTLEMENT',
     title: '50/50 Verdict & Audit PDF',
     summary:
       'Smart contract finalizes the hybrid verdict and mints a printable A4 audit report with QR proof.',
@@ -104,7 +104,7 @@ const PROTOCOL_SPECS = [
   {
     label: 'EVIDENCE INTEGRITY',
     title: 'IPFS + SHA-256 Audit',
-    desc: 'Every claim body and uploaded artifact is hash-addressed and notarized on Ganache L1 (5777).',
+    desc: 'Every claim body and uploaded artifact is hash-addressed and notarized on Ethereum L1.',
   },
 ];
 
@@ -121,7 +121,7 @@ export default function LandingPage() {
         : 'bg-[#7E8700]/25 text-[#F2F2F2] border border-[#7E8700]';
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-mono selection:bg-[#B5C200] selection:text-[#111111]">
+    <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-sans selection:bg-[#B5C200] selection:text-[#111111]">
       {/* Sticky Obsidian Header */}
       <header className="sticky top-0 z-40 bg-[#111111]/90 backdrop-blur-md border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
@@ -135,8 +135,8 @@ export default function LandingPage() {
               <span className="block text-sm font-display font-medium tracking-[-0.02em] text-[#F2F2F2]">
                 FactVerify
               </span>
-              <span className="block text-[10px] tracking-[0.1em] uppercase text-[#6B6C66]">
-                L1:5777 • NLP:5000
+              <span className="block text-[10px] tracking-[0.1em] uppercase text-[#6B6C66] font-mono">
+                Verification Protocol
               </span>
             </div>
           </Link>
@@ -179,12 +179,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Editorial Thesis */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="obs-eyebrow-active">
-                DUAL-CONSENSUS PROTOCOL • ETHEREUM L1 + OFFLINE NLP
-              </div>
-
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-normal tracking-[-0.03em] leading-[1.08] text-[#F2F2F2]">
+            <div className="lg:col-span-6 space-y-6 animate-reveal">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-medium tracking-[-0.035em] leading-[1.06] text-[#F2F2F2]">
                 Verify Claims On-Chain. Cross-Check With{' '}
                 <span className="text-[#B5C200]">Transformer AI</span>.
               </h1>
@@ -215,20 +211,15 @@ export default function LandingPage() {
             </div>
 
             {/* Right Code / Token Window Specimen */}
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 animate-reveal stagger-2">
               <div className="obs-window overflow-hidden">
-                {/* macOS Monochrome Dark Window Header */}
+                {/* Specimen Header */}
                 <div className="px-4 py-3 border-b border-[#222222] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#333333]" />
-                  </div>
-                  <span className="text-[11px] text-[#6B6C66]">
+                  <span className="text-[11px] text-[#9A9B94] font-mono font-medium">
                     verdict_specimen.json
                   </span>
-                  <span className="text-[10px] text-[#B5C200] font-semibold">
-                    LIVE_SIM
+                  <span className="text-[10px] text-[#B5C200] font-mono font-semibold">
+                    CONSENSUS_PREVIEW
                   </span>
                 </div>
 
@@ -357,8 +348,7 @@ export default function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="max-w-2xl space-y-3">
-            <div className="obs-eyebrow-active">SYSTEM WORKFLOW</div>
-            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+            <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
               From Raw Claim to Immutable{' '}
               <span className="text-[#B5C200]">Settlement</span>
             </h2>
@@ -423,8 +413,7 @@ export default function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="max-w-2xl space-y-3">
-            <div className="obs-eyebrow">ARCHITECTURE</div>
-            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+            <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
               Two Independent Truth Engines
             </h2>
             <p className="text-sm text-[#9A9B94]">
@@ -442,13 +431,13 @@ export default function LandingPage() {
                 <span className="obs-eyebrow-active">50% WEIGHT</span>
               </div>
               <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
-                Deployed via <code>newsDetection.sol</code> on Ganache RPC (7545),
-                enforcing round state transitions, admin-verified evaluator accreditation,
-                and single-vote-per-article guarantees.
+                Deployed via <code>newsDetection.sol</code>, enforcing round state
+                transitions, verified evaluator accreditation, and single-vote-per-article
+                guarantees on-chain.
               </p>
-              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66]">
-                <span>Solidity 0.5.16 • Chain 5777</span>
-                <span className="text-[#B5C200]">EIP-1193 MetaMask</span>
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66] font-mono">
+                <span>Solidity Smart Contract</span>
+                <span className="text-[#B5C200]">EIP-1193 Signatures</span>
               </div>
             </div>
 
@@ -461,13 +450,13 @@ export default function LandingPage() {
                 <span className="obs-eyebrow-active">50% WEIGHT</span>
               </div>
               <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
-                Powered by <code>fastapi_server.py</code> on port 5000, computing
-                credibility probabilities, explainable heuristics, and incremental
-                retraining from finalized round outcomes.
+                Powered by <code>fastapi_server.py</code>, computing credibility
+                probabilities, explainable heuristics, and incremental retraining from
+                finalized round outcomes.
               </p>
-              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66]">
-                <span>127.0.0.1:5000 • Continuous Fit</span>
-                <span className="text-[#B5C200]">Zero API Leakage</span>
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#6B6C66] font-mono">
+                <span>Offline Transformer Inference</span>
+                <span className="text-[#B5C200]">Continuous Learning</span>
               </div>
             </div>
           </div>
@@ -478,8 +467,7 @@ export default function LandingPage() {
       <section id="audits" className="border-t border-white/[0.08] py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <div className="obs-eyebrow-active">PRIVACY &amp; ATTESTATION</div>
-            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+            <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
               Zero-Knowledge Privacy Meets{' '}
               <span className="text-[#B5C200]">Audit Reports</span>
             </h2>
@@ -577,8 +565,7 @@ export default function LandingPage() {
       <section id="portals" className="border-t border-white/[0.08] py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <div className="max-w-2xl space-y-2">
-            <div className="obs-eyebrow">ACCESS GATEWAY</div>
-            <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-[-0.03em] text-[#F2F2F2]">
+            <h2 className="font-display text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
               Role-Segregated Portals
             </h2>
             <p className="text-sm text-[#9A9B94]">
@@ -595,7 +582,7 @@ export default function LandingPage() {
                     <Lock className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
                     <span>Administrator Console</span>
                   </span>
-                  <span className="obs-eyebrow-active">ROOT AUTH</span>
+                  <span className="obs-eyebrow-active">GOVERNANCE</span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
                   Initialize verification rounds, ingest multi-source claims, accredit
@@ -618,7 +605,7 @@ export default function LandingPage() {
                     <ShieldCheck className="w-4 h-4 text-[#B5C200]" strokeWidth={1.75} />
                     <span>Evaluator Workspace</span>
                   </span>
-                  <span className="obs-eyebrow">ACCREDITED</span>
+                  <span className="obs-eyebrow">VERIFICATION</span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#9A9B94] leading-relaxed">
                   Register press or domain credentials on-chain, inspect anchored IPFS

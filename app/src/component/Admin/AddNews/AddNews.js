@@ -429,7 +429,7 @@ export default class AddNews extends Component {
   render() {
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
           {this.state.isAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Loading Claim Publisher..." />
         </div>
@@ -449,12 +449,12 @@ export default class AddNews extends Component {
       this.state;
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         <NavbarAdmin />
 
         <TopHeader
           account={this.state.account}
-          tickerText={`NLP_EXTRACTOR (5000) = ${this.state.nlpServerOnline ? "ONLINE" : "OFFLINE"} • CLAIMS: ${this.state.newss.length}`}
+          tickerText={`Ingestion Service: ${this.state.nlpServerOnline ? "Online" : "Offline"} • Claims: ${this.state.newss.length}`}
           badgeText="CLAIM PUBLISHER"
         />
 
@@ -465,7 +465,7 @@ export default class AddNews extends Component {
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Evidence Ingestion
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                 Publish News & Claims
               </h1>
             </div>
@@ -629,7 +629,7 @@ export default class AddNews extends Component {
                 <div className="flex items-center justify-between">
                   <span className="text-[#9A9B94]">NLP Pre-Scan</span>
                   <span className="font-bold text-[#F2F2F2] tabular-nums">
-                    {this.state.nlpServerOnline ? "Enabled (Port 5000)" : "Offline"}
+                    {this.state.nlpServerOnline ? "Enabled" : "Offline"}
                   </span>
                 </div>
               </div>
@@ -658,7 +658,7 @@ export default class AddNews extends Component {
                   <div className="text-xl font-bold text-[#F2F2F2] tabular-nums">
                     {this.state.nlpServerOnline ? "ONLINE" : "OFFLINE"}
                   </div>
-                  <span className="text-[11px] text-[#9A9B94]">FastAPI Port 5000</span>
+                  <span className="text-[11px] text-[#9A9B94]">Transformer Extraction</span>
                 </div>
                 <div className="h-10 w-10 rounded-full bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                   <Cpu className="h-5 w-5" strokeWidth={1.5} />
@@ -742,7 +742,7 @@ export default class AddNews extends Component {
         {/* PRE-DEPLOYMENT CONFIRMATION & VERIFICATION MODAL */}
         {/* ----------------------------------------------------------- */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/85 font-mono">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111111]/85 font-sans">
             <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
               {/* Modal Title */}
               <div className="border-b border-[#222222] pb-3 flex items-center justify-between text-xs">

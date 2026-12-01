@@ -20,8 +20,8 @@ export default function PortalLogin({ onLoginSuccess }) {
   const [evaluatorMode, setEvaluatorMode] = useState('signin');
 
   // Sign-in fields
-  const [evalUsername, setEvalUsername] = useState('evaluator@factverify.org');
-  const [evalPassword, setEvalPassword] = useState('eval123');
+  const [evalUsername, setEvalUsername] = useState('');
+  const [evalPassword, setEvalPassword] = useState('');
   const [showEvalPassword, setShowEvalPassword] = useState(false);
   const [evalError, setEvalError] = useState('');
 
@@ -134,7 +134,7 @@ export default function PortalLogin({ onLoginSuccess }) {
     setAdminError('');
 
     if (passcode !== ADMIN_MASTER_PASSCODE) {
-      setAdminError('Invalid Admin Master Passcode. (Default: admin123)');
+      setAdminError('Invalid administrator passcode. Please verify and retry.');
       return;
     }
 
@@ -325,7 +325,7 @@ export default function PortalLogin({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-mono flex flex-col justify-center items-center px-4 py-10">
+    <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-sans flex flex-col justify-center items-center px-4 py-10">
       <div className="w-full max-w-4xl space-y-5">
         <div className="flex items-center justify-between text-xs">
           <Link
@@ -336,10 +336,10 @@ export default function PortalLogin({ onLoginSuccess }) {
           </Link>
         </div>
         {/* Top Summary Banner */}
-        <section className="bg-[#1C1D18] border border-[#222222] text-[#F2F2F2] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section className="obs-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2.5 max-w-xl">
-            <span className="inline-block px-2.5 py-0.5 rounded bg-[#1C1D18] text-[#B5C200] text-[11px] font-bold uppercase tracking-wider">
-              Ethereum Consensus • Ganache L1
+            <span className="obs-eyebrow-active block">
+              Ethereum Consensus Network
             </span>
             <div className="flex items-center gap-3.5">
               <img
@@ -347,21 +347,21 @@ export default function PortalLogin({ onLoginSuccess }) {
                 alt="FactVerify Logo"
                 className="h-10 w-10 object-contain flex-shrink-0 obsidian-logo"
               />
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] leading-tight">
                 FactVerify Authentication Gateway
               </h1>
             </div>
             <p className="text-xs text-[#9A9B94] leading-relaxed">
-              Institutional root administration and accredited evaluator voting are cryptographically segregated.
+              Institutional governance and accredited evaluator voting operate on cryptographically segregated wallets.
             </p>
           </div>
 
           <div className="flex flex-col items-start md:items-end gap-2 flex-shrink-0">
-            <span className="text-[11px] text-[#9A9B94]">Connected Wallet</span>
+            <span className="obs-eyebrow">Connected Wallet</span>
             <button
               onClick={handleSwitchAccountPrompt}
               type="button"
-              className="bg-[#B5C200] hover:bg-[#C7D600] text-[#111111] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums"
+              className="obs-btn-primary px-3.5 py-2 text-xs cursor-pointer font-mono tabular-nums"
             >
               {account
                 ? `${account.substring(0, 6)}...${account.substring(account.length - 4)} • Switch`
@@ -373,13 +373,11 @@ export default function PortalLogin({ onLoginSuccess }) {
         {/* Dual Portal Gateway Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {/* Card 1: Administrator Portal */}
-          <div className="bg-[#0B0B0B] border border-[#222222] p-6 rounded-xl flex flex-col justify-between space-y-5">
+          <div className="obs-window p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-[#222222] pb-3 text-xs">
-                <span className="font-bold text-[#F2F2F2]">Administrator Portal</span>
-                <span className="px-2 py-0.5 rounded bg-[#B5C200] text-[#111111] text-[10px] font-bold uppercase">
-                  Root Auth
-                </span>
+                <span className="font-semibold text-[#F2F2F2]">Administrator Console</span>
+                <span className="obs-eyebrow-active">Governance</span>
               </div>
 
               <p className="text-xs text-[#9A9B94] leading-relaxed">
@@ -389,10 +387,9 @@ export default function PortalLogin({ onLoginSuccess }) {
               {/* Passcode Form */}
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5 text-xs">
-                    <label className="font-medium text-[#9A9B94]">Master Passcode</label>
-                    <span className="text-[11px] text-[#9A9B94]">Default: admin123</span>
-                  </div>
+                  <label className="block font-medium text-[#9A9B94] mb-1.5 text-xs">
+                    Master Passcode
+                  </label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
@@ -433,10 +430,8 @@ export default function PortalLogin({ onLoginSuccess }) {
           <div className="bg-[#0B0B0B] border border-[#222222] p-6 rounded-xl flex flex-col justify-between space-y-5">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#222222] pb-3 text-xs">
-                <span className="font-bold text-[#F2F2F2]">Evaluator Workspace</span>
-                <span className="px-2 py-0.5 rounded bg-[#1C1D18] text-[#B5C200] text-[10px] font-bold uppercase">
-                  Consensus Node
-                </span>
+                <span className="font-semibold text-[#F2F2F2]">Evaluator Workspace</span>
+                <span className="obs-eyebrow">Verification</span>
               </div>
 
               {/* Segmented Mode Selector */}
@@ -494,10 +489,9 @@ export default function PortalLogin({ onLoginSuccess }) {
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-1.5 text-xs">
-                      <label className="font-medium text-[#9A9B94]">Password</label>
-                      <span className="text-[11px] text-[#9A9B94]">Default: eval123</span>
-                    </div>
+                    <label className="block font-medium text-[#9A9B94] mb-1.5 text-xs">
+                      Password
+                    </label>
                     <div className="relative">
                       <input
                         type={showEvalPassword ? 'text' : 'password'}

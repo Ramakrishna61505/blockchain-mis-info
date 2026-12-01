@@ -86,7 +86,7 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
   const fakePct = totalVotes > 0 ? ((parseInt(fakeCount) / totalVotes) * 100).toFixed(1) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#111111]/85 font-mono">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#111111]/85 font-sans">
       <div className="bg-[#0B0B0B] border border-[#222222] rounded-xl max-w-4xl w-full p-6 space-y-6 max-h-[92vh] overflow-y-auto">
         {/* Header Metadata Bar */}
         <div className="flex items-start justify-between border-b border-[#222222] pb-3 gap-3">
@@ -108,7 +108,7 @@ export default function NewsDetailModal({ isOpen, onClose, news }) {
                 </>
               )}
             </div>
-            <h2 className="text-lg md:text-xl font-bold text-[#F2F2F2] tracking-[-0.02em] leading-snug">
+            <h2 className="text-lg md:font-display text-xl font-medium text-[#F2F2F2] tracking-[-0.03em] leading-snug">
               {headline}
             </h2>
           </div>

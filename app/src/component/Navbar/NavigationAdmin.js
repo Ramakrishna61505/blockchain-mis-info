@@ -103,7 +103,7 @@ const NavigationAdmin = () => {
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="md:hidden flex items-center justify-between bg-[#1C1D18] border-b border-[#222222] px-4 py-3 fixed top-0 left-0 right-0 z-30 font-mono">
+      <header className="md:hidden flex items-center justify-between bg-[#1C1D18] border-b border-[#222222] px-4 py-3 fixed top-0 left-0 right-0 z-30 font-sans">
         <button
           onClick={() => setShowSidebar(true)}
           className="text-[#F2F2F2] p-1.5 rounded-lg hover:bg-[#222222]/60 focus:outline-none"
@@ -137,7 +137,7 @@ const NavigationAdmin = () => {
       <aside
         className={`fixed top-0 left-0 h-full w-60 bg-[#1C1D18] border-r border-[#222222] text-[#F2F2F2] z-50 transform transition-transform duration-200 ease-out md:translate-x-0 ${
           showSidebar ? 'translate-x-0' : '-translate-x-full'
-        } flex flex-col font-mono select-none`}
+        } flex flex-col font-sans select-none`}
       >
         {/* Brand Header */}
         <div className="px-5 py-5 border-b border-[#222222] flex items-center justify-between">
@@ -151,8 +151,8 @@ const NavigationAdmin = () => {
               <div className="text-sm font-bold tracking-tight text-[#F2F2F2] leading-none">
                 FactVerify
               </div>
-              <div className="text-[10px] text-[#9A9B94] tracking-widest uppercase mt-1 font-medium leading-none">
-                ADMIN • L1
+              <div className="text-[10px] text-[#6B6C66] tracking-wider uppercase mt-1 font-mono leading-none">
+                Governance Console
               </div>
             </div>
           </Link>
@@ -260,13 +260,13 @@ const NavigationAdmin = () => {
                   });
                   const data = await res.json();
                   const blockNum = data?.result ? parseInt(data.result, 16) : 0;
-                  showToast(`Ethereum L1 (Ganache 7545) Online • Block #${blockNum}`);
+                  showToast(`Ethereum Network Online • Block #${blockNum}`);
                 } catch {
-                  showToast('Ethereum L1 (Ganache 7545) Offline — Start Ganache GUI', 'info');
+                  showToast('Ethereum Node Offline — Check RPC Connection', 'info');
                 }
               }}
               className="hover:text-[#B5C200] flex items-center gap-1 text-[#9A9B94] transition-colors cursor-pointer"
-              title="Check Ethereum L1 (Ganache RPC 7545)"
+              title="Verify Ethereum Network Status"
             >
               <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>L1</span>

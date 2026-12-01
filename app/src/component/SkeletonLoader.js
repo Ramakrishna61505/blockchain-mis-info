@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function SkeletonLoader({ label = 'Synchronizing Ethereum state...' }) {
   return (
-    <div className="w-full max-w-6xl mx-auto py-8 px-4 md:px-8 space-y-6 font-mono">
+    <div className="w-full max-w-6xl mx-auto py-8 px-4 md:px-8 space-y-6 font-sans">
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <div className="h-3 w-32 skeleton-shimmer rounded" />

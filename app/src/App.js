@@ -20,7 +20,7 @@ import './App.css';
 export default class App extends Component {
   render() {
     return (
-      <div className="App relative min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="App relative min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         <Router>
           <RouteProgress />
           <PageTransition>
@@ -47,7 +47,7 @@ export default class App extends Component {
 class NotFound extends Component {
   render() {
     return (
-      <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-mono flex flex-col items-center justify-center p-6 space-y-4 obs-ambient-glow">
+      <div className="min-h-screen bg-[#111111] text-[#F2F2F2] font-sans flex flex-col items-center justify-center p-6 space-y-4 obs-ambient-glow">
         <span className="obs-eyebrow-active">ERR_404 • ROUTE_NOT_FOUND</span>
         <h1 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
           Page Not Found

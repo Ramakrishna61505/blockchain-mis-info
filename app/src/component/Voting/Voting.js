@@ -392,24 +392,24 @@ export default class Voting extends Component {
     if (/fact-check|journalist|editor|professor|researcher|phd|investigat|news|reporter/i.test(prof)) {
       return {
         title: 'Senior Fact-Checker',
-        stars: '⭐⭐⭐',
+        stars: 'Tier I',
         weight: '1.5x',
-        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        badgeClass: 'bg-[#B5C200]/15 text-[#B5C200] border-[#B5C200]/40',
       };
     }
     if (evaluatedCount >= 3 || /analyst|engineer|lawyer|doctor|academic|scientist/i.test(prof)) {
       return {
         title: 'Domain Specialist',
-        stars: '⭐⭐',
+        stars: 'Tier II',
         weight: '1.2x',
-        badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        badgeClass: 'bg-[#7E8700]/20 text-[#F2F2F2] border-[#7E8700]/50',
       };
     }
     return {
       title: 'Community Evaluator',
-      stars: '⭐',
+      stars: 'Tier III',
       weight: '1.0x',
-      badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+      badgeClass: 'bg-[#1C1D18] text-[#9A9B94] border-white/[0.12]',
     };
   };
 
@@ -508,7 +508,7 @@ export default class Voting extends Component {
               </span>
               <span className="text-[#9A9B94]">• {rep.title} ({rep.weight} Weight)</span>
             </div>
-            <h2 className="text-lg font-bold text-[#F2F2F2] tracking-[-0.02em]">
+            <h2 className="font-display text-lg font-medium text-[#F2F2F2] tracking-[-0.03em]">
               {currentEvaluator.name}
             </h2>
             <p className="text-xs text-[#9A9B94]">
@@ -635,7 +635,7 @@ export default class Voting extends Component {
         )}
 
         {/* Headline */}
-        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#F2F2F2] leading-snug">
+        <h2 className="font-display text-lg sm:text-xl font-medium tracking-[-0.03em] text-[#F2F2F2] leading-snug">
           "{headline}"
         </h2>
 
@@ -694,7 +694,7 @@ export default class Voting extends Component {
 
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Synchronizing Verification Feed..." />
         </div>
@@ -719,12 +719,12 @@ export default class Voting extends Component {
     });
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
           account={this.state.account}
-          tickerText={`ACTIVE_CLAIMS = ${newsCount} • ETH_L1 (5777)`}
+          tickerText={`Active Claims: ${newsCount}`}
           badgeText="VERIFICATION FEED"
         />
 
@@ -735,7 +735,7 @@ export default class Voting extends Component {
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Peer Review Stream
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                 Verification Feed
               </h1>
             </div>

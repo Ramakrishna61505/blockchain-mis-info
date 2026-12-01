@@ -619,7 +619,7 @@ export default class Result extends Component {
 
     if (!this.state.web3) {
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
           {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
           <SkeletonLoader label="Connecting to Web3 & Blockchain..." />
         </div>
@@ -627,12 +627,12 @@ export default class Result extends Component {
     }
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         {isPortalAdmin ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
           account={this.state.account}
-          tickerText={`NLP_CORE = ${this.state.nlpServiceOnline ? 'ONLINE (5000)' : 'FALLBACK'} • 50% L1 + 50% NLP`}
+          tickerText={`NLP Synthesis: ${this.state.nlpServiceOnline ? 'Active' : 'Local Heuristic'} • 50% L1 + 50% NLP`}
           badgeText="DUAL AI SYNTHESIS"
         />
 
@@ -643,7 +643,7 @@ export default class Result extends Component {
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Deep Learning & On-Chain Synthesis
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                 Dual-Consensus Final Outcomes
               </h1>
             </div>

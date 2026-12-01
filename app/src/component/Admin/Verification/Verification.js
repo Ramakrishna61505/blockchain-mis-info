@@ -212,10 +212,10 @@ export default class Verification extends Component {
       return (
         <>
           {isAdmin ? <NavbarAdmin /> : <Navbar />}
-          <div className="min-h-screen bg-[#111111] flex items-center justify-center text-[#F2F2F2] font-mono">
-            <div className="text-center p-6 bg-slate-900 rounded-2xl border border-slate-800">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-400 mx-auto mb-3" />
-              <p className="text-slate-300 text-sm">Connecting to Web3 & Smart Contract...</p>
+          <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] flex items-center justify-center text-[#F2F2F2] font-sans">
+            <div className="text-center p-6 obs-card">
+              <div className="animate-spin rounded-full h-7 w-7 border-2 border-[#2A2B26] border-t-[#B5C200] mx-auto mb-3" />
+              <p className="text-[#9A9B94] text-xs">Connecting to Ethereum Smart Contract...</p>
             </div>
           </div>
         </>
@@ -250,7 +250,7 @@ export default class Verification extends Component {
     const unverifiedCount = evaluators.filter((e) => !e.isVerified).length;
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
         <NavbarAdmin />
 
         <TopHeader
@@ -266,7 +266,7 @@ export default class Verification extends Component {
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#9A9B94]">
                 Administrative Governance
               </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F2F2F2] mt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                 Evaluator Access Control
               </h1>
             </div>

@@ -260,9 +260,9 @@ export default class Home extends Component {
     if (!this.state.web3) {
       const isAdminPortal = portalRole === 'admin';
       return (
-        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#FFFFFF] text-[#111813] font-mono">
+        <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans">
           {isAdminPortal ? <NavbarAdmin /> : <Navbar />}
-          <SkeletonLoader label="Connecting to Web3 & Ethereum Network..." />
+          <SkeletonLoader label="Connecting to Ethereum Network..." />
         </div>
       );
     }
@@ -270,17 +270,16 @@ export default class Home extends Component {
     const isAdminView = portalRole === 'admin';
 
     return (
-      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#FFFFFF] text-[#111813] font-mono">
+      <div className="md:ml-60 pt-14 md:pt-0 min-h-screen bg-[#111111] text-[#F2F2F2] font-sans obs-ambient-glow">
         {isAdminView ? <NavbarAdmin /> : <Navbar />}
 
         <TopHeader
           account={this.state.account}
           tickerText={
             this.state.elStarted && !this.state.elEnded
-              ? 'CONSENSUS_ROUND = ACTIVE • GANACHE (5777)'
-              : 'ETH_L1 = GANACHE (5777) • STANDBY'
+              ? 'Verification Round Active'
+              : 'Session Standby'
           }
-          badgeText={isAdminView ? 'ROLE: ROOT_ADMIN' : 'ROLE: EVALUATOR'}
           onSwitchWallet={this.handleSwitchAccountPrompt}
         />
 
@@ -315,50 +314,56 @@ export default class Home extends Component {
     const isActive = this.state.elStarted && !this.state.elEnded;
 
     return (
-      <div className="w-full max-w-6xl mx-auto py-6 px-4 md:px-8 space-y-6">
+      <div className="w-full max-w-6xl mx-auto py-8 px-4 md:px-8 space-y-6">
         {!this.state.elStarted && !this.state.elEnded ? (
           <>
-            {/* Top Light-Grey Summary Banner */}
-            <section className="bg-[#F1F8EC] border border-[#E2ECE0] text-[#111813] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            {/* Top Setup Banner */}
+            <section className="obs-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-block px-2.5 py-1 rounded-md bg-[#F7F8F9] border border-[#E2ECE0] text-[#111813] text-[11px] font-bold uppercase tracking-wider">
-                  Setup Required • Init Round
+                <span className="obs-eyebrow-active block">
+                  Session Initialization
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111813]">
+                <h1 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
                   Initialize Verification Session
                 </h1>
-                <p className="text-xs text-[#5A655D] leading-relaxed">
-                  Configure your administrative identity and title the new verification round. Parameters commit directly into Ethereum smart contract memory.
+                <p className="text-xs text-[#9A9B94] leading-relaxed">
+                  Configure governance identity and title the new verification round. Parameters commit directly to the Ethereum smart contract.
                 </p>
               </div>
             </section>
 
             {/* Asymmetric Grid for Admin Setup */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 bg-[#F7F8F9] border border-[#E2ECE0] rounded-xl p-6">
+              <div className="lg:col-span-7 obs-window p-6">
                 <this.AdminSetupForm />
               </div>
 
-              <div className="lg:col-span-5 bg-[#F1F8EC] border border-[#E2ECE0] text-[#111813] rounded-xl p-6 divide-y divide-[#E2ECE0]">
-                <div className="pb-5 flex items-center justify-between gap-4">
+              <div className="lg:col-span-5 obs-card p-6 space-y-6">
+                <div className="obs-top-rule flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs text-[#5A655D] block">Contract Authority</span>
-                    <div className="text-xl font-bold text-[#111813] tabular-nums">Account #0</div>
-                    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E6F4DC] text-[#4EA828]">
-                      Root Signer
+                    <span className="obs-eyebrow block">CONTRACT AUTHORITY</span>
+                    <div className="font-display text-xl font-medium text-[#F2F2F2]">
+                      Deployer Signer
+                    </div>
+                    <span className="text-xs text-[#B5C200] block">
+                      Smart Contract Owner
                     </span>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-[#E6F4DC] text-[#4EA828] flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-[10px] bg-[#0B0B0B] border border-[#222222] text-[#B5C200] flex items-center justify-center">
                     <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
                   </div>
                 </div>
-                <div className="pt-5 flex items-center justify-between gap-4">
+                <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs text-[#5A655D] block">Network Target</span>
-                    <div className="text-xl font-bold text-[#111813] tabular-nums">Ganache 5777</div>
-                    <span className="text-[11px] text-[#5A655D]">Local EVM Consensus</span>
+                    <span className="obs-eyebrow block">EXECUTION LAYER</span>
+                    <div className="font-display text-xl font-medium text-[#F2F2F2]">
+                      Ethereum EVM
+                    </div>
+                    <span className="text-xs text-[#9A9B94]">
+                      On-Chain State Machine
+                    </span>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-[#F7F8F9] border border-[#E2ECE0] text-[#111813] flex items-center justify-center">
+                  <div className="h-10 w-10 rounded-[10px] bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center">
                     <Activity className="h-5 w-5" strokeWidth={1.5} />
                   </div>
                 </div>
@@ -367,18 +372,18 @@ export default class Home extends Component {
           </>
         ) : (
           <>
-            {/* Top Light-Grey Summary Banner */}
-            <section className="bg-[#F1F8EC] border border-[#E2ECE0] text-[#111813] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#E6F4DC] text-[#4EA828] text-[11px] font-bold uppercase tracking-wider">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4EA828]" />
-                  <span>{isActive ? 'Round Active • Ganache L1' : 'Round Concluded'}</span>
+            {/* Top Executive Banner */}
+            <section className="obs-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="inline-flex items-center gap-2 obs-eyebrow-active">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#B5C200]" />
+                  <span>{isActive ? 'Verification Session Active' : 'Round Concluded'}</span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111813] capitalize">
+                <h1 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.03em] text-[#F2F2F2] capitalize">
                   {this.state.elDetails.newsdetectionTitle || 'Misinformation Verification Session'}
                 </h1>
-                <p className="text-xs text-[#5A655D] leading-relaxed">
-                  Administered by <span className="text-[#111813] font-semibold">{this.state.elDetails.adminName}</span> ({this.state.elDetails.adminEmail}). All claims and evaluator approvals are notarized on Ethereum.
+                <p className="text-xs text-[#9A9B94] leading-relaxed">
+                  Administered by <span className="text-[#F2F2F2] font-medium">{this.state.elDetails.adminName}</span> ({this.state.elDetails.adminEmail}). All claims and evaluator approvals are notarized on Ethereum.
                 </p>
               </div>
 
@@ -386,81 +391,83 @@ export default class Home extends Component {
                 <button
                   onClick={this.promptEndRound}
                   type="button"
-                  className="bg-[#0D2B14] hover:bg-[#163E20] text-[#FFFFFF] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 flex-shrink-0"
+                  className="obs-btn-primary px-4 py-2.5 text-xs cursor-pointer flex items-center gap-2 flex-shrink-0"
                 >
-                  <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Terminate & Lock Round</span>
+                  <Lock className="h-3.5 w-3.5" strokeWidth={2} />
+                  <span>Terminate &amp; Lock Round</span>
                 </button>
               )}
             </section>
 
             {/* Two-Column Asymmetric Dashboard Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Column: Primary White Interactive Card */}
-              <div className="lg:col-span-7 bg-[#F7F8F9] border border-[#E2ECE0] rounded-xl p-6 space-y-6">
+              {/* Left Column: Obsidian Operations Window */}
+              <div className="lg:col-span-7 obs-window p-6 space-y-6">
                 {/* Segmented Tab Bar */}
-                <div className="flex p-1 bg-[#F1F8EC] rounded-lg border border-[#E2ECE0] text-xs">
+                <div className="flex p-1 bg-[#111111] rounded-[10px] border border-[#222222] text-xs">
                   <button
                     type="button"
                     onClick={() => this.setState({ adminTab: 'commands' })}
-                    className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer ${this.state.adminTab === 'commands'
-                      ? 'bg-[#F7F8F9] text-[#111813] border border-[#E2ECE0]'
-                      : 'text-[#5A655D] hover:text-[#111813] border border-transparent'
-                      }`}
+                    className={`flex-1 py-2 px-3 rounded-[7px] font-medium transition-colors cursor-pointer ${
+                      this.state.adminTab === 'commands'
+                        ? 'bg-[#B5C200] text-[#111111] font-semibold'
+                        : 'text-[#9A9B94] hover:text-[#F2F2F2]'
+                    }`}
                   >
-                    ADMIN OPERATIONS
+                    Operations
                   </button>
                   <button
                     type="button"
                     onClick={() => this.setState({ adminTab: 'ledger' })}
-                    className={`flex-1 py-2 px-3 rounded-md font-semibold transition-colors cursor-pointer ${this.state.adminTab === 'ledger'
-                      ? 'bg-[#F7F8F9] text-[#111813] border border-[#E2ECE0]'
-                      : 'text-[#5A655D] hover:text-[#111813] border border-transparent'
-                      }`}
+                    className={`flex-1 py-2 px-3 rounded-[7px] font-medium transition-colors cursor-pointer ${
+                      this.state.adminTab === 'ledger'
+                        ? 'bg-[#B5C200] text-[#111111] font-semibold'
+                        : 'text-[#9A9B94] hover:text-[#F2F2F2]'
+                    }`}
                   >
-                    LEDGER & AI
+                    Ledger &amp; AI
                   </button>
                 </div>
 
                 {this.state.adminTab === 'commands' ? (
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl border border-[#E2ECE0] bg-[#FFFFFF] space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
-                        01 / Evidence Ingestion
+                    <div className="p-5 rounded-[12px] border border-white/[0.08] bg-[#1C1D18]/60 space-y-2.5">
+                      <span className="obs-eyebrow-active block">
+                        Evidence Ingestion
                       </span>
-                      <h3 className="text-sm font-bold text-[#111813]">
-                        Publish Claims & Document Evidence
+                      <h3 className="font-display text-base font-medium text-[#F2F2F2]">
+                        Publish Claims &amp; Document Evidence
                       </h3>
-                      <p className="text-xs text-[#5A655D]">
+                      <p className="text-xs text-[#9A9B94]">
                         Submit headlines, live URLs, or PDF/DOCX documents with IPFS pinning and NLP pre-scan.
                       </p>
                       <div className="pt-1">
                         <Link
                           to="/AddNews"
-                          className="inline-flex items-center gap-1.5 bg-[#0D2B14] hover:bg-[#163E20] text-[#FFFFFF] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 obs-btn-primary px-4 py-2 text-xs"
                         >
-                          <FilePlus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <FilePlus className="h-3.5 w-3.5" strokeWidth={1.75} />
                           <span>Open Publisher Portal</span>
                         </Link>
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-[#E2ECE0] bg-[#FFFFFF] space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
-                        02 / Access Control
+                    <div className="p-5 rounded-[12px] border border-white/[0.08] bg-[#1C1D18]/60 space-y-2.5">
+                      <span className="obs-eyebrow block">
+                        Access Control
                       </span>
-                      <h3 className="text-sm font-bold text-[#111813]">
+                      <h3 className="font-display text-base font-medium text-[#F2F2F2]">
                         Authenticate Evaluator Registry
                       </h3>
-                      <p className="text-xs text-[#5A655D]">
+                      <p className="text-xs text-[#9A9B94]">
                         Approve verified journalists and subject experts or revoke compromised accounts.
                       </p>
                       <div className="pt-1">
                         <Link
                           to="/Verification"
-                          className="inline-flex items-center gap-1.5 bg-[#F7F8F9] hover:bg-[#F1F8EC] border-[1.5px] border-[#82D93B] text-[#111813] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 obs-btn-secondary px-4 py-2 text-xs"
                         >
-                          <UserCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <UserCheck className="h-3.5 w-3.5 text-[#B5C200]" strokeWidth={1.5} />
                           <span>Manage Evaluators</span>
                         </Link>
                       </div>
@@ -468,27 +475,27 @@ export default class Home extends Component {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl border border-[#E2ECE0] bg-[#FFFFFF] space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
-                        03 / Dual Synthesis
+                    <div className="p-5 rounded-[12px] border border-white/[0.08] bg-[#1C1D18]/60 space-y-2.5">
+                      <span className="obs-eyebrow-active block">
+                        Dual Synthesis
                       </span>
-                      <h3 className="text-sm font-bold text-[#111813]">
-                        Consensus Ledger & Transformer AI
+                      <h3 className="font-display text-base font-medium text-[#F2F2F2]">
+                        Consensus Ledger &amp; Transformer AI
                       </h3>
-                      <p className="text-xs text-[#5A655D]">
-                        Inspect finalized on-chain tallies, continuous NLP weights, and QR authenticity certificates.
+                      <p className="text-xs text-[#9A9B94]">
+                        Inspect finalized on-chain tallies, continuous NLP weights, and printable audit reports.
                       </p>
                       <div className="pt-1 flex flex-wrap gap-2.5">
                         <Link
                           to="/Final_Outcomes"
-                          className="inline-flex items-center gap-1.5 bg-[#0D2B14] hover:bg-[#163E20] text-[#FFFFFF] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 obs-btn-primary px-4 py-2 text-xs"
                         >
-                          <Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Cpu className="h-3.5 w-3.5" strokeWidth={1.75} />
                           <span>View Dual AI Analysis</span>
                         </Link>
                         <Link
                           to="/Outcomes"
-                          className="inline-flex items-center gap-1.5 bg-[#F7F8F9] hover:bg-[#F1F8EC] border-[1.5px] border-[#82D93B] text-[#111813] px-4 py-2 rounded-lg text-xs font-bold transition-colors"
+                          className="inline-flex items-center gap-2 obs-btn-secondary px-4 py-2 text-xs"
                         >
                           <span>Consensus Ledger</span>
                         </Link>
@@ -498,70 +505,70 @@ export default class Home extends Component {
                 )}
 
                 {/* Key-Value Metadata List */}
-                <div className="border-t border-[#E2ECE0] pt-4 space-y-2.5 text-xs">
+                <div className="border-t border-[#222222] pt-4 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#5A655D]">Session Status</span>
-                    <span className="font-bold text-[#111813] tabular-nums">
+                    <span className="text-[#9A9B94]">Session Status</span>
+                    <span className="font-mono font-semibold text-[#B5C200] tabular-nums">
                       {isActive ? 'ACTIVE' : 'CONCLUDED'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#5A655D]">Administrator</span>
-                    <span className="font-bold text-[#111813]">{this.state.elDetails.adminName}</span>
+                    <span className="text-[#9A9B94]">Session Steward</span>
+                    <span className="font-medium text-[#F2F2F2]">{this.state.elDetails.adminName}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#5A655D]">Ethereum Network</span>
-                    <span className="font-bold text-[#111813] tabular-nums">Ganache (5777)</span>
+                    <span className="text-[#9A9B94]">Execution Network</span>
+                    <span className="font-mono font-medium text-[#F2F2F2]">Ethereum L1</span>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Light-Grey Stats Stack */}
-              <div className="lg:col-span-5 bg-[#F1F8EC] border border-[#E2ECE0] text-[#111813] rounded-xl p-6 divide-y divide-[#E2ECE0]">
-                <div className="pb-5 flex items-center justify-between gap-4">
+              {/* Right Column: Top-Bordered Stats Stack */}
+              <div className="lg:col-span-5 obs-card p-6 space-y-6">
+                <div className="obs-top-rule flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs text-[#5A655D] block">Round State</span>
-                    <div className="text-2xl font-bold text-[#111813] tabular-nums tracking-[-0.02em]">
-                      {isActive ? 'LIVE' : 'LOCKED'}
+                    <span className="obs-eyebrow block">ROUND STATE</span>
+                    <div className="font-display text-2xl font-medium text-[#F2F2F2] font-mono tabular-nums">
+                      {isActive ? 'ACTIVE' : 'LOCKED'}
                     </div>
-                    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E6F4DC] text-[#4EA828]">
-                      {isActive ? 'Accepting Votes' : 'Finalized'}
+                    <span className="text-xs text-[#B5C200] block">
+                      {isActive ? 'Accepting Evaluations' : 'Consensus Finalized'}
                     </span>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-[#E6F4DC] text-[#4EA828] flex items-center justify-center flex-shrink-0">
+                  <div className="h-10 w-10 rounded-[10px] bg-[#0B0B0B] border border-[#222222] text-[#B5C200] flex items-center justify-center flex-shrink-0">
                     <Activity className="h-5 w-5" strokeWidth={1.75} />
                   </div>
                 </div>
 
-                <div className="py-5 flex items-center justify-between gap-4">
+                <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs text-[#5A655D] block">Verification Engine</span>
-                    <div className="text-2xl font-bold text-[#111813] tabular-nums tracking-[-0.02em]">
+                    <span className="obs-eyebrow block">VERIFICATION ENGINE</span>
+                    <div className="font-display text-2xl font-medium text-[#F2F2F2] font-mono tabular-nums">
                       50% / 50%
                     </div>
-                    <span className="text-[11px] text-[#5A655D]">On-Chain + NLP Synthesis</span>
+                    <span className="text-xs text-[#9A9B94]">On-Chain + NLP Synthesis</span>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-[#F7F8F9] border border-[#E2ECE0] text-[#111813] flex items-center justify-center flex-shrink-0">
+                  <div className="h-10 w-10 rounded-[10px] bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center flex-shrink-0">
                     <Cpu className="h-5 w-5" strokeWidth={1.5} />
                   </div>
                 </div>
 
-                <div className="pt-5 flex items-center justify-between gap-4">
+                <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs text-[#5A655D] block">Quick Navigation</span>
-                    <div className="text-lg font-bold text-[#111813]">Smart Contract</div>
+                    <span className="obs-eyebrow block">QUICK NAVIGATION</span>
+                    <div className="font-display text-lg font-medium text-[#F2F2F2]">Smart Contract</div>
                     <div className="pt-1 flex items-center gap-3 text-xs">
-                      <Link to="/AddNews" className="text-[#111813] font-semibold underline hover:text-[#5A655D] flex items-center gap-1">
-                        <span>Add News</span>
+                      <Link to="/AddNews" className="text-[#B5C200] font-medium hover:underline flex items-center gap-1">
+                        <span>Publish Claim</span>
                         <ArrowUpRight className="h-3 w-3" />
                       </Link>
-                      <Link to="/Verification" className="text-[#111813] font-semibold underline hover:text-[#5A655D] flex items-center gap-1">
+                      <Link to="/Verification" className="text-[#F2F2F2] font-medium hover:text-[#B5C200] flex items-center gap-1">
                         <span>Evaluators</span>
                         <ArrowUpRight className="h-3 w-3" />
                       </Link>
                     </div>
                   </div>
-                  <div className="h-10 w-10 rounded-full bg-[#F7F8F9] border border-[#E2ECE0] text-[#111813] flex items-center justify-center flex-shrink-0">
+                  <div className="h-10 w-10 rounded-[10px] bg-[#0B0B0B] border border-[#222222] text-[#F2F2F2] flex items-center justify-center flex-shrink-0">
                     <ShieldCheck className="h-5 w-5" strokeWidth={1.5} />
                   </div>
                 </div>
@@ -588,61 +595,61 @@ export default class Home extends Component {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#5A655D] mb-1.5">First Name *</label>
+            <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">First Name *</label>
             <input
-              className="bg-[#F7F8F9] border border-[#E2ECE0] focus:border-[#82D93B] text-[#111813] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
-              placeholder="e.g. John"
+              className="bg-[#0B0B0B] border border-[#2A2B26] focus:border-[#B5C200] text-[#F2F2F2] placeholder-[#6B6C66] p-2.5 rounded-[10px] w-full text-xs outline-none transition-colors"
+              placeholder="e.g. Elena"
               {...register('adminFName', { required: true })}
             />
             {errors.adminFName && (
-              <span className="text-xs text-rose-600 mt-1 block">First name is required</span>
+              <span className="text-xs text-rose-400 mt-1 block">First name is required</span>
             )}
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A655D] mb-1.5">Last Name *</label>
+            <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">Last Name *</label>
             <input
-              className="bg-[#F7F8F9] border border-[#E2ECE0] focus:border-[#82D93B] text-[#111813] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
-              placeholder="e.g. Doe"
+              className="bg-[#0B0B0B] border border-[#2A2B26] focus:border-[#B5C200] text-[#F2F2F2] placeholder-[#6B6C66] p-2.5 rounded-[10px] w-full text-xs outline-none transition-colors"
+              placeholder="e.g. Vance"
               {...register('adminLName', { required: true })}
             />
             {errors.adminLName && (
-              <span className="text-xs text-rose-600 mt-1 block">Last name is required</span>
+              <span className="text-xs text-rose-400 mt-1 block">Last name is required</span>
             )}
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-[#5A655D] mb-1.5">Email *</label>
+          <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">Email *</label>
           <input
-            className="bg-[#F7F8F9] border border-[#E2ECE0] focus:border-[#82D93B] text-[#111813] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
-            placeholder="e.g. admin@news.org"
+            className="bg-[#0B0B0B] border border-[#2A2B26] focus:border-[#B5C200] text-[#F2F2F2] placeholder-[#6B6C66] p-2.5 rounded-[10px] w-full text-xs outline-none transition-colors"
+            placeholder="governance@factverify.org"
             type="email"
             {...register('adminEmail', { required: true })}
           />
           {errors.adminEmail && (
-            <span className="text-xs text-rose-600 mt-1 block">Valid email is required</span>
+            <span className="text-xs text-rose-400 mt-1 block">Valid email is required</span>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-[#5A655D] mb-1.5">
-            Fact-Checking Session Title *
+          <label className="block text-xs font-medium text-[#9A9B94] mb-1.5">
+            Verification Session Title *
           </label>
           <input
-            className="bg-[#F7F8F9] border border-[#E2ECE0] focus:border-[#82D93B] text-[#111813] p-2.5 rounded-lg w-full text-xs outline-none transition-colors"
-            placeholder="e.g. 2026 Global Election Misinformation Verification"
+            className="bg-[#0B0B0B] border border-[#2A2B26] focus:border-[#B5C200] text-[#F2F2F2] placeholder-[#6B6C66] p-2.5 rounded-[10px] w-full text-xs outline-none transition-colors"
+            placeholder="e.g. Global Policy & Media Verification 2026"
             {...register('newsdetectionTitle', { required: true })}
           />
           {errors.newsdetectionTitle && (
-            <span className="text-xs text-rose-600 mt-1 block">Session title is required</span>
+            <span className="text-xs text-rose-400 mt-1 block">Session title is required</span>
           )}
         </div>
 
         <button
           type="submit"
-          className="w-full bg-[#0D2B14] hover:bg-[#163E20] text-[#FFFFFF] font-bold py-2.5 px-4 rounded-lg text-xs transition-colors cursor-pointer"
+          className="w-full obs-btn-primary py-2.5 px-4 text-xs cursor-pointer"
         >
-          Initialize & Start Session
+          Initialize &amp; Start Session
         </button>
       </form>
     );
@@ -653,23 +660,23 @@ export default class Home extends Component {
     if (!this.state.elStarted && !this.state.elEnded) {
       return (
         <div className="w-full max-w-6xl mx-auto py-8 px-4 md:px-8">
-          <div className="bg-[#F7F8F9] border border-[#E2ECE0] rounded-xl p-8 max-w-xl space-y-4">
-            <span className="inline-block px-2.5 py-1 rounded-md bg-[#F1F8EC] text-[#5A655D] text-[11px] font-bold uppercase tracking-wider">
-              Standby • Session Inactive
+          <div className="obs-window p-8 max-w-xl space-y-4">
+            <span className="obs-eyebrow block">
+              Awaiting Initialization
             </span>
-            <h2 className="text-xl font-bold tracking-[-0.02em] text-[#111813]">
+            <h2 className="font-display text-xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
               Evaluation Session Not Initialized
             </h2>
-            <p className="text-xs text-[#5A655D] leading-relaxed">
-              The administrator has not initialized this round yet. You can still register your evaluator credentials so you are ready to evaluate claims once the session begins.
+            <p className="text-xs text-[#9A9B94] leading-relaxed">
+              The verification round has not been started yet. You can still register your evaluator credentials so you are accredited once the session begins.
             </p>
             <div className="pt-2">
               <Link
                 to="/Registration"
-                className="inline-flex items-center gap-1.5 bg-[#0D2B14] hover:bg-[#163E20] text-[#FFFFFF] px-4 py-2.5 rounded-lg text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-2 obs-btn-primary px-4 py-2.5 text-xs"
               >
                 <span>Go to Evaluator Registration</span>
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
               </Link>
             </div>
           </div>
